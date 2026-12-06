@@ -1,5 +1,5 @@
 import { Bell, Check, Database, Laptop, Monitor, Moon, Palette, Shield, Sun, UserRound } from 'lucide-react'
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { LanguageSwitcher } from '../../components/shared/LanguageSwitcher'
 import { useAppearance } from '../../hooks/useAppearance'
@@ -166,29 +166,30 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-vault-secondary">{t('system')}</p>
-        <h2 className="mt-2 text-[1.7rem] font-semibold tracking-tight text-vault-text">{t('settings')}</h2>
-        <p className="mt-1 text-sm text-vault-secondary">{session.user?.email}</p>
+        <p className="eyebrow">{t('system')}</p>
+        <h2 className="display mt-3 text-[2rem] leading-tight text-vault-text">{t('settings')}</h2>
+        <p className="mt-1.5 font-mono text-[11px] text-vault-secondary">{session.user?.email}</p>
       </div>
-      {error && <p role="alert" className="rounded-xl border border-vault-danger/30 bg-vault-danger/10 p-3 text-sm text-vault-danger">{error}</p>}
-      <div className="grid gap-5 lg:grid-cols-[232px_1fr]">
-        <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-vault-border bg-vault-surface p-2 lg:block lg:space-y-1">
+      {error && <p role="alert" className="rounded-[8px] border border-vault-danger/35 bg-vault-danger/10 p-3 text-sm text-vault-danger">{error}</p>}
+      <div className="grid gap-5 lg:grid-cols-[214px_1fr]">
+        <nav className="flex gap-1 overflow-x-auto rounded-[10px] border border-vault-border bg-vault-surface p-1.5 lg:block lg:space-y-0.5">
           {tabs.map(({ id, icon: Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors lg:w-full ${tab === id ? 'bg-vault-primary-soft font-medium text-vault-primary' : 'text-vault-secondary hover:bg-vault-surface-2 hover:text-vault-text'}`}
+              className={`relative flex shrink-0 items-center gap-2.5 rounded-[7px] px-3 py-2 text-[13px] transition-colors lg:w-full ${tab === id ? 'bg-vault-primary-soft font-medium text-vault-text' : 'text-vault-secondary hover:bg-vault-surface-2 hover:text-vault-text'}`}
             >
-              <Icon className="size-4" strokeWidth={1.9} />
+              {tab === id && <span aria-hidden="true" className="absolute left-0 top-1/2 hidden h-4 w-[3px] -translate-y-1/2 bg-vault-accent lg:block" />}
+              <Icon className="size-4" strokeWidth={1.8} />
               {t(id)}
             </button>
           ))}
         </nav>
-        <section className="surface-card min-h-[420px] p-5 sm:p-6">
+        <section className="card min-h-[420px] p-5 sm:p-6">
           {loading ? <p className="text-sm text-vault-secondary">{t('loading')}</p> : tab === 'devices' ? (
             <div>
-              <h3 className="text-base font-semibold text-vault-text">{t('devices')}</h3>
+              <h3 className="display text-[1.3rem] leading-tight text-vault-text">{t('devices')}</h3>
               <p className="mt-1 text-sm text-vault-secondary">{t('devicesHint')}</p>
               <div className="mt-5 max-w-lg divide-y divide-vault-border">
                 {devices.map((device) => (
@@ -212,7 +213,7 @@ export default function SettingsPage() {
 
               {tab === 'general' && (
                 <div>
-                  <h3 className="text-base font-semibold text-vault-text">{t('generalSettings')}</h3>
+                  <h3 className="display text-[1.3rem] leading-tight text-vault-text">{t('generalSettings')}</h3>
                   <p className="mt-1 text-sm text-vault-secondary">{t('generalSettingsHint')}</p>
                   <label className="mt-6 block text-sm font-medium text-vault-text">{t('displayName')}<input required maxLength={80} value={settings.displayName} onChange={(event) => setSettings({ ...settings, displayName: event.target.value })} className={fieldClass} /></label>
                   <div className="mt-5"><p className="text-sm font-medium text-vault-text">{t('language')}</p><div className="mt-2"><LanguageSwitcher /></div></div>
@@ -220,7 +221,7 @@ export default function SettingsPage() {
               )}
               {tab === 'accountSettings' && (
                 <div>
-                  <h3 className="text-base font-semibold text-vault-text">{t('accountSettings')}</h3>
+                  <h3 className="display text-[1.3rem] leading-tight text-vault-text">{t('accountSettings')}</h3>
                   <p className="mt-1 text-sm text-vault-secondary">{t('accountSettingsHint')}</p>
                   <label className="mt-6 block text-sm font-medium text-vault-text">{t('displayName')}<input required maxLength={80} value={settings.displayName} onChange={(event) => setSettings({ ...settings, displayName: event.target.value })} className={fieldClass} /></label>
                   <label className="mt-5 block text-sm font-medium text-vault-text">{t('emailAddress')}<input disabled value={session.user?.email ?? ''} className={`${fieldClass} bg-vault-bg text-vault-secondary`} /></label>
@@ -229,12 +230,12 @@ export default function SettingsPage() {
               )}
               {tab === 'appearance' && (
                 <div>
-                  <h3 className="text-base font-semibold text-vault-text">{t('appearance')}</h3>
+                  <h3 className="display text-[1.3rem] leading-tight text-vault-text">{t('appearance')}</h3>
                   <p className="mt-1 text-sm text-vault-secondary">{t('appearanceHint')}</p>
 
                   <div className="mt-6 max-w-md">
-                    <p className="text-sm font-medium text-vault-text">{t('appearance')}</p>
-                    <div className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-vault-surface-2 p-1">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-vault-secondary">{t('appearance')}</p>
+                    <div className="mt-2.5 grid grid-cols-3 divide-x divide-vault-border overflow-hidden rounded-[8px] border border-vault-border">
                       {MODES.map(({ id, labelKey }) => {
                         const Icon = modeIcons[id]
                         const active = mode === id
@@ -244,9 +245,9 @@ export default function SettingsPage() {
                             type="button"
                             onClick={() => setMode(id)}
                             aria-pressed={active}
-                            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm transition-all ${active ? 'bg-vault-surface font-medium text-vault-primary shadow-sm' : 'text-vault-secondary hover:text-vault-text'}`}
+                            className={`inline-flex h-10 items-center justify-center gap-2 text-[13px] transition-colors ${active ? 'bg-vault-primary-soft font-medium text-vault-primary' : 'text-vault-secondary hover:bg-vault-surface-2 hover:text-vault-text'}`}
                           >
-                            <Icon className="size-4" strokeWidth={1.9} />
+                            <Icon className="size-4" strokeWidth={1.8} />
                             {t(labelKey)}
                           </button>
                         )
@@ -255,8 +256,8 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="mt-6 max-w-md">
-                    <p className="text-sm font-medium text-vault-text">{t('accentColor')}</p>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-vault-secondary">{t('accentColor')}</p>
+                    <div className="mt-3 flex flex-wrap gap-3">
                       {accents.map((option) => {
                         const active = accent === option.id
                         return (
@@ -267,27 +268,29 @@ export default function SettingsPage() {
                             aria-pressed={active}
                             aria-label={t(option.labelKey)}
                             title={t(option.labelKey)}
-                            className={`grid size-9 place-items-center rounded-full text-white transition-transform hover:scale-110 ${active ? 'ring-2 ring-offset-2' : ''}`}
-                            style={{
-                              backgroundColor: option.swatch,
-                              ...(active
-                                ? { '--tw-ring-color': option.swatch, '--tw-ring-offset-color': 'var(--mv-surface)' } as CSSProperties
-                                : {}),
-                            }}
+                            className="group flex flex-col items-center gap-1.5"
                           >
-                            {active && <Check className="size-4" strokeWidth={3} />}
+                            <span
+                              className={`grid size-8 place-items-center rounded-[5px] border-[1.5px] text-white transition-transform group-hover:-translate-y-0.5 ${active ? 'border-vault-line' : 'border-transparent'}`}
+                              style={{ backgroundColor: option.swatch }}
+                            >
+                              {active && <Check className="size-3.5" strokeWidth={3.2} />}
+                            </span>
+                            <span className={`font-mono text-[9px] uppercase tracking-[0.09em] ${active ? 'text-vault-text' : 'text-vault-secondary'}`}>
+                              {t(option.labelKey)}
+                            </span>
                           </button>
                         )
                       })}
                     </div>
                   </div>
 
-                  <div className="mt-6 max-w-md rounded-2xl border border-vault-border bg-vault-surface-2 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-vault-secondary">{t('appearancePreview')}</p>
+                  <div className="mt-7 max-w-md rounded-[10px] border border-vault-border bg-vault-surface-2 p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-vault-secondary">{t('appearancePreview')}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex h-9 items-center rounded-xl bg-vault-accent px-3 text-sm font-medium text-white">{t('save')}</span>
-                      <span className="inline-flex h-9 items-center rounded-xl border border-vault-border bg-vault-surface px-3 text-sm text-vault-text">{t('cancel')}</span>
-                      <span className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-vault-primary-soft px-3 text-sm text-vault-primary">
+                      <span className="btn btn-sm pointer-events-none">{t('save')}</span>
+                      <span className="btn-ghost btn-sm pointer-events-none">{t('cancel')}</span>
+                      <span className="inline-flex h-8 items-center gap-1.5 rounded-[7px] bg-vault-primary-soft px-2.5 text-[12px] text-vault-primary">
                         <Palette className="size-3.5" strokeWidth={2} />
                         {t('encryptedBadge')}
                       </span>
@@ -298,7 +301,7 @@ export default function SettingsPage() {
               )}
               {tab === 'security' && (
                 <div>
-                  <h3 className="text-base font-semibold text-vault-text">{t('security')}</h3>
+                  <h3 className="display text-[1.3rem] leading-tight text-vault-text">{t('security')}</h3>
                   <p className="mt-1 text-sm text-vault-secondary">{t('securityHint')}</p>
                   <label className="mt-6 block text-sm font-medium text-vault-text">{t('sessionTimeout')}
                     <select value={settings.sessionTimeoutMinutes} onChange={(event) => setSettings({ ...settings, sessionTimeoutMinutes: Number(event.target.value) })} className={fieldClass}>
@@ -322,13 +325,13 @@ export default function SettingsPage() {
                         <code className="mt-3 block break-all rounded bg-vault-bg p-2 font-mono text-sm text-vault-text">{recoveryCode}</code>
                         <p className="mt-2 text-xs text-vault-danger">{t('recoveryCodeWarning')}</p>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <button type="button" onClick={() => void copyRecoveryCode()} className="h-9 rounded-md bg-vault-accent px-4 text-sm font-medium text-white">{t('copy')}</button>
-                          <button type="button" onClick={downloadRecoveryCode} className="h-9 rounded-md border border-vault-border px-4 text-sm font-medium text-vault-text">{t('download')}</button>
-                          <button type="button" onClick={() => setRecoveryCode(null)} className="h-9 rounded-md px-4 text-sm text-vault-secondary hover:bg-vault-bg">{t('hide')}</button>
+                          <button type="button" onClick={() => void copyRecoveryCode()} className="btn btn-sm">{t('copy')}</button>
+                          <button type="button" onClick={downloadRecoveryCode} className="btn-ghost btn-sm">{t('download')}</button>
+                          <button type="button" onClick={() => setRecoveryCode(null)} className="btn-ghost btn-sm">{t('hide')}</button>
                         </div>
                       </>
                     ) : (
-                      <button type="button" onClick={revealRecoveryCode} disabled={session.status !== 'unlocked'} className="mt-3 h-9 rounded-md border border-vault-border px-4 text-sm font-medium text-vault-text disabled:cursor-not-allowed disabled:opacity-60 disabled:text-vault-secondary">{t('revealRecoveryCode')}</button>
+                      <button type="button" onClick={revealRecoveryCode} disabled={session.status !== 'unlocked'} className="mt-3 btn-ghost btn-sm disabled:cursor-not-allowed disabled:opacity-60 disabled:text-vault-secondary">{t('revealRecoveryCode')}</button>
                     )}
                     {session.status !== 'unlocked' && <p className="mt-2 text-xs text-vault-secondary">{t('recoveryNeedsUnlock')}</p>}
                   </div>
@@ -348,7 +351,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={() => void submitPasswordChange()}
                       disabled={passwordBusy || !passwordForm.current || !passwordForm.next || !passwordForm.confirm}
-                      className="mt-4 h-9 rounded-md bg-vault-accent px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-4 btn btn-sm disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {passwordBusy ? '…' : t('changePassword')}
                     </button>
@@ -357,7 +360,7 @@ export default function SettingsPage() {
               )}
               {tab === 'storage' && (
                 <div>
-                  <h3 className="text-base font-semibold text-vault-text">{t('storage')}</h3>
+                  <h3 className="display text-[1.3rem] leading-tight text-vault-text">{t('storage')}</h3>
                   <p className="mt-1 text-sm text-vault-secondary">{t('storageHint')}</p>
                   <div className="mt-6 max-w-lg rounded-md border border-vault-border p-4">
                     <div className="flex justify-between text-sm"><span>{quota?.planName ?? t('freePlan')}</span><span>{formatBytes(used)} / {formatBytes(limit)}</span></div>
@@ -367,7 +370,7 @@ export default function SettingsPage() {
                 </div>
               )}
               <div className="mt-8 border-t border-vault-border pt-4">
-                <button type="submit" disabled={saving} className="h-9 rounded-md bg-vault-accent px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60">{saving ? '…' : t('save')}</button>
+                <button type="submit" disabled={saving} className="btn btn-sm disabled:cursor-not-allowed disabled:opacity-60">{saving ? '…' : t('save')}</button>
               </div>
             </form>
           )}

@@ -92,7 +92,7 @@ export default function AuthenticatorPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h2 className="text-xl font-semibold text-vault-text">{t('authenticator')}</h2><p className="mt-1 text-sm text-vault-secondary">{t('authenticatorHint')}</p></div>
-        <button type="button" onClick={() => setDialog(true)} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-accent px-4 text-sm font-medium text-white"><Plus className="size-4" />{t('add')}</button>
+        <button type="button" onClick={() => setDialog(true)} className="btn"><Plus className="size-4" />{t('add')}</button>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -125,7 +125,7 @@ export default function AuthenticatorPage() {
           <label className="block text-sm font-medium text-vault-text">{t('account')}<input required value={account} onChange={(event) => setAccount(event.target.value)} className={fieldClass} /></label>
           <label className="block text-sm font-medium text-vault-text">{t('secretField')}<input required type="password" autoComplete="off" value={secret} onChange={(event) => changeSecret(event.target.value)} placeholder="JBSWY3DPEHPK3PXP" className={fieldClass} /></label>
           <p className="text-xs text-vault-secondary">{t('totpSecretHint')}</p>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(false)} className="h-9 rounded-md border border-vault-border px-3 text-sm">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-accent px-4 text-sm text-white">{t('add')}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(false)} className="btn-ghost btn-sm">{t('cancel')}</button><button type="submit" className="btn btn-sm">{t('add')}</button></div>
         </form>
       </Modal>}
     </div>

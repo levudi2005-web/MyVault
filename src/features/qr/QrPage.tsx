@@ -214,7 +214,7 @@ export default function QrPage() {
             <label className={labelClass}>{t('email')}<input type="email" value={fields.email ?? ''} onChange={(event) => update('email', event.target.value)} className={inputClass} /></label>
           </div>}
           <label className="flex items-center gap-3 text-sm text-vault-text">{t('color')} <input type="color" value={color} onChange={(event) => setColor(event.target.value)} className="size-8 cursor-pointer rounded border-0 bg-transparent" /></label>
-          <button type="submit" disabled={!payload || !qrDataUrl} className="h-10 rounded-md bg-vault-accent px-4 text-sm font-medium text-white disabled:opacity-50">{t('generate')}</button>
+          <button type="submit" disabled={!payload || !qrDataUrl} className="btn disabled:opacity-50">{t('generate')}</button>
         </form>
 
         <section className="flex flex-col items-center rounded-lg border border-vault-border bg-vault-surface p-5">
@@ -239,7 +239,7 @@ export default function QrPage() {
           </div>
           {scannerError && <p role="alert" className="mt-3 text-sm text-vault-danger">{scannerError}</p>}
           <div className="mt-4 flex gap-2">
-            {!scannerActive ? <button type="button" onClick={() => void startScanner()} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-accent px-4 text-sm font-medium text-white"><Camera className="size-4" />{t('startScan')}</button>
+            {!scannerActive ? <button type="button" onClick={() => void startScanner()} className="btn"><Camera className="size-4" />{t('startScan')}</button>
               : <button type="button" onClick={stopScanner} className="h-10 rounded-md border border-vault-border px-4 text-sm text-vault-text">{t('stop')}</button>}
             <button type="button" onClick={() => qrImageInputRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-md border border-vault-border px-4 text-sm font-medium text-vault-text hover:bg-vault-bg"><ImagePlus className="size-4" />{t('uploadQrImage')}</button>
             <input ref={qrImageInputRef} type="file" accept="image/*" className="hidden" onChange={(event) => void scanImage(event.target.files?.[0] ?? null)} />
@@ -247,7 +247,7 @@ export default function QrPage() {
         </section>
         <section className="rounded-lg border border-vault-border bg-vault-surface p-5">
           <h3 className="text-sm font-semibold text-vault-text">{t('scanResult')}</h3>
-          {scanResult ? <><div className="mt-4 break-all rounded-md bg-vault-bg p-3 text-sm text-vault-text">{scanResult}</div><button type="button" onClick={() => void copyValue(scanResult)} className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-vault-border px-3 text-sm"><Clipboard className="size-4" />{t('copy')}</button></> : <p className="mt-3 text-sm text-vault-secondary">{t('scanHint')}</p>}
+          {scanResult ? <><div className="mt-4 break-all rounded-md bg-vault-bg p-3 text-sm text-vault-text">{scanResult}</div><button type="button" onClick={() => void copyValue(scanResult)} className="mt-3 btn-ghost btn-sm"><Clipboard className="size-4" />{t('copy')}</button></> : <p className="mt-3 text-sm text-vault-secondary">{t('scanHint')}</p>}
           <p className="mt-5 text-xs leading-5 text-vault-secondary">{t('qrHistoryHint')}</p>
         </section>
       </div>}

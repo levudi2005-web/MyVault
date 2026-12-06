@@ -20,13 +20,13 @@ export interface AccentOption {
 }
 
 export const ACCENTS: AccentOption[] = [
-  { id: 'indigo', labelKey: 'accentIndigo', swatch: '#5267e8' },
-  { id: 'violet', labelKey: 'accentViolet', swatch: '#7a4fe0' },
-  { id: 'teal', labelKey: 'accentTeal', swatch: '#0d8a80' },
-  { id: 'emerald', labelKey: 'accentEmerald', swatch: '#0f8f5f' },
-  { id: 'amber', labelKey: 'accentAmber', swatch: '#b27312' },
-  { id: 'rose', labelKey: 'accentRose', swatch: '#c2455f' },
-  { id: 'slate', labelKey: 'accentSlate', swatch: '#465a7d' },
+  { id: 'indigo', labelKey: 'accentIndigo', swatch: '#3c4a90' },
+  { id: 'violet', labelKey: 'accentViolet', swatch: '#6b4a7c' },
+  { id: 'teal', labelKey: 'accentTeal', swatch: '#2f716b' },
+  { id: 'emerald', labelKey: 'accentEmerald', swatch: '#4d6a3b' },
+  { id: 'amber', labelKey: 'accentAmber', swatch: '#a4681a' },
+  { id: 'rose', labelKey: 'accentRose', swatch: '#a44a4c' },
+  { id: 'slate', labelKey: 'accentSlate', swatch: '#4a463e' },
 ]
 
 export const MODES: { id: ThemeMode; labelKey: string }[] = [
@@ -82,7 +82,12 @@ export function resolveMode(mode: ThemeMode): ResolvedMode {
   return mode
 }
 
-/** Applies the state to <html>; safe to call before first paint. */
+/**
+ * Applies the state to <html>; safe to call before first paint.
+ *
+ * The browser chrome colour follows the paper, not the accent, so the mobile
+ * address bar blends into the page instead of glowing.
+ */
 export function applyAppearance(state: AppearanceState) {
   if (typeof document === 'undefined') return
   const resolved = resolveMode(state.mode)
@@ -91,7 +96,6 @@ export function applyAppearance(state: AppearanceState) {
   root.dataset.accent = state.accent
   root.style.colorScheme = resolved
 
-  const swatch = ACCENTS.find((accent) => accent.id === state.accent)?.swatch
-  const themeColor = resolved === 'dark' ? '#070c18' : swatch
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor ?? '#5267e8')
+  const themeColor = resolved === 'dark' ? '#12100c' : '#f1ebdf'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
 }

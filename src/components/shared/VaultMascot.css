@@ -2,15 +2,15 @@
 .vault-mascot {
   --gaze-x: 0px;
   --gaze-y: 0px;
-  --snow: #ffffff;
-  --snow-shade: #e9f0fe;
-  --shine: #cfdaf1;
-  --line: #2b3a5e;
-  --twig: #7c5136;
-  --coal: #1b2437;
-  --carrot: #f28c3a;
-  --hat: #253253;
-  --cheek: #f5a3ae;
+  --snow: #fffdf6;
+  --snow-shade: #ece4d5;
+  --shine: #d8ccb7;
+  --line: #3b3227;
+  --twig: #8a6242;
+  --coal: #2a231a;
+  --carrot: #e58a3c;
+  --hat: #33291f;
+  --cheek: #f0a3a8;
 
   --mascot-w: 132px;
   --mascot-h: 163px;
@@ -22,19 +22,19 @@
   overflow: visible;
   line-height: 0;
   touch-action: pan-y;
-  filter: drop-shadow(0 16px 22px rgb(15 23 42 / 0.14));
+  filter: drop-shadow(0 14px 18px rgb(42 35 26 / 0.16));
 }
 
 :root[data-mode='dark'] .vault-mascot {
-  --snow: #e8effd;
-  --snow-shade: #c9d7f1;
-  --shine: #a7b7d8;
-  --line: #0b1326;
+  --snow: #ece3d2;
+  --snow-shade: #cfc3ac;
+  --shine: #a89a80;
+  --line: #171310;
   --twig: #d8b891;
-  --coal: #0b1326;
-  --hat: #121b30;
-  --cheek: #ff9fb4;
-  filter: drop-shadow(0 18px 26px rgb(0 0 0 / 0.5));
+  --coal: #171310;
+  --hat: #1a1610;
+  --cheek: #e88f97;
+  filter: drop-shadow(0 18px 26px rgb(0 0 0 / 0.55));
 }
 
 .vault-mascot--sm { --mascot-w: 88px; --mascot-h: 109px; }
@@ -49,8 +49,8 @@
 }
 
 .mascot-shadow {
-  fill: #0f172a;
-  opacity: 0.1;
+  fill: #2a231a;
+  opacity: 0.12;
 }
 
 :root[data-mode='dark'] .mascot-shadow {

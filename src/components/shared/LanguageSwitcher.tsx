@@ -17,7 +17,7 @@ export function LanguageSwitcher() {
         value={language}
         onChange={handleChange}
         aria-label={t('language')}
-        className="h-9 rounded-xl border border-vault-border bg-vault-surface px-2.5 text-sm text-vault-text outline-none transition-colors hover:bg-vault-surface-2 focus:border-vault-accent"
+        className="h-9 rounded-[8px] border border-vault-border bg-vault-surface px-2.5 text-[13px] text-vault-text outline-none transition-colors hover:bg-vault-surface-2 focus:border-vault-line"
       >
         <option value="en">English</option>
         <option value="zh">中文</option>

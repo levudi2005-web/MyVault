@@ -177,7 +177,7 @@ export default function FilesPage() {
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => { setName(''); setDialog({ mode: 'create' }) }} className="inline-flex h-10 items-center gap-2 rounded-md border border-vault-border bg-vault-surface px-3 text-sm font-medium text-vault-text hover:bg-vault-bg"><FolderPlus className="size-4" /> <span className="hidden sm:inline">{t('createFolder')}</span></button>
-          <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-accent px-3 text-sm font-medium text-white hover:bg-vault-accent-hover"><Upload className="size-4" />{t('upload')}</button>
+          <button type="button" onClick={() => fileInput.current?.click()} className="btn"><Upload className="size-4" />{t('upload')}</button>
           <input ref={fileInput} type="file" multiple className="hidden" onChange={(event) => void uploadSelected(event.target.files)} />
         </div>
       </div>
@@ -249,7 +249,7 @@ export default function FilesPage() {
       {dialog && <Modal title={dialog.mode === 'create' ? t('createFolder') : t('rename')} onClose={() => setDialog(null)}>
         <form onSubmit={(event) => void submitDialog(event)} className="space-y-4">
           <label className="block text-sm font-medium text-vault-text">{t(dialog.mode === 'create' ? 'folderName' : 'name')}<input autoFocus required value={name} onChange={(event) => setName(event.target.value)} className="mt-2 h-10 w-full rounded-md border border-vault-border px-3 text-sm outline-none focus:border-vault-accent" /></label>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(null)} className="h-9 rounded-md border border-vault-border px-3 text-sm text-vault-text">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-accent px-4 text-sm font-medium text-white">{t('save')}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(null)} className="btn-ghost btn-sm text-vault-text">{t('cancel')}</button><button type="submit" className="btn btn-sm">{t('save')}</button></div>
         </form>
       </Modal>}
 
@@ -260,7 +260,7 @@ export default function FilesPage() {
             : previewUrl && preview.mimeType === 'application/pdf' ? <iframe title={preview.name} src={previewUrl} className="h-[55vh] w-full" />
             : <p className="py-8 text-center text-sm text-vault-secondary">{t('noPreview')}</p>}
         </div>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => void download(preview)} className="inline-flex h-9 items-center gap-2 rounded-md border border-vault-border px-3 text-sm"><Download className="size-4" />{t('download')}</button><button type="button" onClick={() => setPreview(null)} className="h-9 rounded-md bg-vault-accent px-4 text-sm text-white">{t('close')}</button></div>
+        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => void download(preview)} className="btn-ghost btn-sm"><Download className="size-4" />{t('download')}</button><button type="button" onClick={() => setPreview(null)} className="btn btn-sm">{t('close')}</button></div>
       </Modal>}
     </div>
   )

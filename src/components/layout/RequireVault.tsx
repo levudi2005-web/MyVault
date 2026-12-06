@@ -72,20 +72,20 @@ export default function RequireVault() {
 
   if (session.status === 'locked') {
     return (
-      <main className="aurora grid min-h-screen place-items-center bg-vault-bg px-5">
-        <section className="surface-card w-full max-w-sm p-6">
+      <main className="grid min-h-screen place-items-center bg-vault-bg px-5">
+        <section className="card w-full max-w-sm p-6" style={{ boxShadow: '5px 6px 0 color-mix(in oklab, var(--mv-shade) 14%, transparent)' }}>
           <div className="flex min-h-[92px] items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-sm font-semibold text-vault-text">
-              <span className="grid size-9 place-items-center rounded-xl bg-vault-accent text-white">
+            <span className="flex items-center gap-2.5 text-vault-text">
+              <span className="grid size-9 place-items-center rounded-[8px] border-[1.5px] border-vault-line bg-vault-accent text-white">
                 <LockKeyhole className="size-4" strokeWidth={2} />
               </span>
-              MyVault
+              <span className="display text-[18px] leading-none">MyVault</span>
             </span>
             <VaultMascot mood="idle" />
           </div>
-          <h1 className="mt-6 text-xl font-semibold tracking-tight text-vault-text">{t('unlockTitle')}</h1>
+          <h1 className="display mt-6 text-[1.75rem] leading-tight text-vault-text">{t('unlockTitle')}</h1>
           <p className="mt-2 text-sm leading-6 text-vault-secondary">{t('unlockHint')}</p>
-          <p className="mt-3 truncate text-xs text-vault-secondary">{session.user?.email}</p>
+          <p className="mt-3 truncate font-mono text-[11px] text-vault-secondary">{session.user?.email}</p>
 
           <form className="mt-5 space-y-4" onSubmit={submit}>
             <label className="block text-sm font-medium text-vault-text">
@@ -101,7 +101,7 @@ export default function RequireVault() {
             </label>
 
             {error && (
-              <p role="alert" className="rounded-xl border border-vault-danger/30 bg-vault-danger/10 px-3 py-2 text-sm text-vault-danger">
+              <p role="alert" className="rounded-[8px] border border-vault-danger/35 bg-vault-danger/10 px-3 py-2 text-sm text-vault-danger">
                 {error}
               </p>
             )}
@@ -109,13 +109,13 @@ export default function RequireVault() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-11 w-full rounded-xl bg-vault-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-vault-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn w-full"
             >
               {submitting ? '…' : t('unlockAction')}
             </button>
           </form>
 
-          <button type="button" onClick={() => void signOut()} className="mt-4 inline-flex items-center gap-2 text-sm text-vault-secondary transition-colors hover:text-vault-text">
+          <button type="button" onClick={() => void signOut()} className="link-quiet mt-4 inline-flex items-center gap-2 text-sm text-vault-secondary transition-colors hover:text-vault-text">
             <LogOut className="size-4" strokeWidth={1.9} />
             {t('signOut')}
           </button>

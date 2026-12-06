@@ -1,22 +1,29 @@
-import { ArrowRight, Check, Files, KeyRound, QrCode, Share2, ShieldCheck, Snowflake, Sparkles, LockKeyhole } from 'lucide-react'
+import { ArrowRight, Check, Files, KeyRound, LockKeyhole, QrCode, Share2, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AppearanceMenu } from '../components/shared/AppearanceMenu'
 import { LanguageSwitcher } from '../components/shared/LanguageSwitcher'
 import { VaultMascot } from '../components/shared/VaultMascot'
 import { useLanguage } from '../hooks/useLanguage'
 
+/**
+ * Landing copy lives inline (not in useLanguage) because it is long-form
+ * marketing prose that only this page reads.
+ */
 const copyByLanguage = {
   en: {
     signIn: 'Sign in',
-    badge: 'Zero-knowledge encryption',
-    title: 'Your Digital Life. One Secure Vault.',
-    description: 'Store files, manage passwords and create QR codes in one simple, private workspace.',
+    kicker: 'Private workspace',
+    titleLead: 'Your Digital Life.',
+    titleAccent: 'One Secure Vault.',
+    description: 'Store files, manage passwords and create QR codes in one simple, private workspace. No feed, no tracking, no upsell — just the few tools you actually open.',
     start: 'Get Started', features: 'Explore Features',
     statStorage: 'Free storage', statTools: 'Tools included', statRisk: 'Server-side secrets',
     mascotLine: 'Meet Snowy',
-    mascotHint: 'Your guide to a calmer, safer vault. Hover to say hello — Snowy waves right back.',
+    caption: 'On guard here since day one.',
+    note: 'Your master password never leaves this device.',
     encrypted: 'End-to-end encrypted',
     essential: 'Essential tools, kept together',
+    eyebrowFeatures: 'What is inside',
     tools: 'Files, QR codes, passwords, authenticator codes and sharing in one focused interface.',
     featureItems: [
       { title: 'Encrypted files', text: 'Upload, organise and preview files. Names and contents are sealed with your vault key.' },
@@ -35,48 +42,23 @@ const copyByLanguage = {
     ],
     free: 'Free plan · 100 MB',
     footer: 'MyVault · Zero-knowledge vault for files, passwords, QR codes and authenticator codes.',
+    signature: 'Built by hand, in a small room, with strong coffee.',
   },
-  zh: {
-    signIn: '登录',
-    badge: '零知识加密',
-    title: '你的数字生活，一个安全保险箱。',
-    description: '在一个简单、私密的工作空间中存储文件、管理密码并创建二维码。',
-    start: '开始使用', features: '查看功能',
-    statStorage: '免费空间', statTools: '内置工具', statRisk: '服务器端明文',
-    mascotLine: '认识 Snowy',
-    mascotHint: '它是你的保险库向导。把鼠标移过来打个招呼吧——它会挥手回应。',
-    encrypted: '端到端加密',
-    essential: '基础工具，统一管理',
-    tools: '文件、二维码、密码、验证码和分享工具集中在一个专注的界面中。',
-    featureItems: [
-      { title: '加密文件', text: '上传、整理并预览文件，文件名和内容都用保险库密钥封存。' },
-      { title: '二维码工具', text: '生成、扫描并保存二维码，历史记录同样加密。' },
-      { title: '密码库', text: '保存登录信息，一键复制，并在浏览器本地生成强密码。' },
-      { title: '身份验证器', text: '基于时间的一次性验证码，本地生成，密钥加密保存在保险库。' },
-      { title: '私密分享', text: '用自带解密密钥的链接分享单个文件，支持过期、下载次数和即时撤销。' },
-      { title: '零知识', text: '服务器只保存无法解读的密文，主密码永不离开本设备。' },
-    ],
-    privacy: '数据在离开浏览器前已加密',
-    privacyText: '文件内容、文件名、密码和验证器密钥都使用保险库密钥加密，服务器只保存无法解密的密文。',
-    privacyPoints: [
-      '文件、名称、密码与 TOTP 密钥均使用 AES-256-GCM',
-      '主密码只在本地派生密钥，不会发送或保存',
-      '忘记密码时可用恢复码重新获得访问',
-    ],
-    free: '免费套餐 · 100 MB',
-    footer: 'MyVault · 面向文件、密码、二维码和验证码的零知识保险库。',
-  },
+
   vi: {
     signIn: 'Đăng nhập',
-    badge: 'Mã hoá zero-knowledge',
-    title: 'Cuộc sống số của bạn. Một kho bảo mật.',
-    description: 'Lưu trữ tệp, quản lý mật khẩu và tạo mã QR trong một không gian đơn giản, riêng tư.',
+    kicker: 'Không gian riêng tư',
+    titleLead: 'Cuộc sống số của bạn.',
+    titleAccent: 'Một kho bảo mật.',
+    description: 'Lưu tệp, quản lý mật khẩu và tạo mã QR trong một chỗ đơn giản, riêng tư. Không bảng tin, không theo dõi, không mời mua thêm — chỉ những công cụ bạn thật sự mở.',
     start: 'Bắt đầu', features: 'Xem tính năng',
     statStorage: 'Dung lượng miễn phí', statTools: 'Công cụ', statRisk: 'Dữ liệu máy chủ đọc được',
     mascotLine: 'Gặp Snowy',
-    mascotHint: 'Người bạn dẫn đường trong kho dữ liệu. Rê chuột để chào — Snowy sẽ vẫy tay lại.',
+    caption: 'Canh kho từ ngày đầu tiên.',
+    note: 'Mật khẩu chính không rời khỏi thiết bị này.',
     encrypted: 'Mã hoá đầu cuối',
     essential: 'Công cụ thiết yếu, gộp chung một nơi',
+    eyebrowFeatures: 'Bên trong có gì',
     tools: 'Tệp, mã QR, mật khẩu, mã xác thực và chia sẻ trong một giao diện tập trung.',
     featureItems: [
       { title: 'Tệp mã hoá', text: 'Tải lên, sắp xếp và xem trước tệp. Tên và nội dung đều được khoá kho niêm phong.' },
@@ -95,6 +77,41 @@ const copyByLanguage = {
     ],
     free: 'Gói miễn phí · 100 MB',
     footer: 'MyVault · Kho dữ liệu zero-knowledge cho tệp, mật khẩu, mã QR và mã xác thực.',
+    signature: 'Làm bằng tay, trong một căn phòng nhỏ, với ly cà phê đặc.',
+  },
+  zh: {
+    signIn: '登录',
+    kicker: '私人工作空间',
+    titleLead: '你的数字生活，',
+    titleAccent: '一个安全保险箱。',
+    description: '在一个简单、私密的空间里存储文件、管理密码并创建二维码。没有信息流，没有追踪，没有推销——只有你真正会打开的几个工具。',
+    start: '开始使用', features: '查看功能',
+    statStorage: '免费空间', statTools: '内置工具', statRisk: '服务器端明文',
+    mascotLine: '认识 Snowy',
+    caption: '从第一天起就在这里看守。',
+    note: '主密码永远不会离开这台设备。',
+    encrypted: '端到端加密',
+    essential: '基础工具，统一管理',
+    eyebrowFeatures: '里面有什么',
+    tools: '文件、二维码、密码、验证码和分享工具集中在一个专注的界面中。',
+    featureItems: [
+      { title: '加密文件', text: '上传、整理并预览文件，文件名和内容都用保险库密钥封存。' },
+      { title: '二维码工具', text: '生成、扫描并保存二维码，历史记录同样加密。' },
+      { title: '密码库', text: '保存登录信息，一键复制，并在浏览器本地生成强密码。' },
+      { title: '身份验证器', text: '基于时间的一次性验证码，本地生成，密钥加密保存在保险库。' },
+      { title: '私密分享', text: '用自带解密密钥的链接分享单个文件，支持过期、下载次数和即时撤销。' },
+      { title: '零知识', text: '服务器只保存无法解读的密文，主密码永不离开本设备。' },
+    ],
+    privacy: '数据在离开浏览器前已加密',
+    privacyText: '文件内容、文件名、密码和验证器密钥都使用保险库密钥加密，服务器只保存无法解密的密文。',
+    privacyPoints: [
+      '文件、名称、密码与 TOTP 密钥均使用 AES-256-GCM',
+      '主密码只在本地派生密钥，不会发送或保存',
+      '忘记密码时可用恢复码重新获得访问',
+    ],
+    free: '免费套餐 · 100 MB',
+    footer: 'MyVault · 面向文件、密码、二维码和验证码的零知识保险库。',
+    signature: '手写、手做，在一间小屋里，配一杯浓咖啡。',
   },
 } as const
 
@@ -105,92 +122,94 @@ export default function LandingPage() {
   const copy = copyByLanguage[language]
 
   return (
-    <main className="aurora min-h-screen bg-vault-bg">
-      <header className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-vault-accent text-white shadow-[0_10px_22px_-14px_var(--mv-glow)]">
-            <Snowflake className="size-[18px]" strokeWidth={2} />
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight text-vault-text">MyVault</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <AppearanceMenu />
-          <LanguageSwitcher />
-          <Link
-            to="/login"
-            className="hidden h-9 items-center rounded-xl border border-vault-border bg-vault-surface px-4 text-sm font-medium text-vault-text transition-colors hover:bg-vault-surface-2 sm:inline-flex"
-          >
-            {copy.signIn}
+    <main className="min-h-screen bg-vault-bg">
+      <header className="border-b border-vault-border">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="grid size-8 place-items-center rounded-[8px] border-[1.5px] border-vault-line bg-vault-accent text-white shadow-[2px_2px_0_var(--mv-shade)]">
+              <LockKeyhole className="size-4" strokeWidth={2.1} />
+            </span>
+            <span className="display text-[19px] leading-none text-vault-text">MyVault</span>
+            <span className="mt-0.5 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-vault-secondary sm:inline">v1</span>
           </Link>
+          <div className="flex items-center gap-2">
+            <AppearanceMenu />
+            <LanguageSwitcher />
+            <Link to="/login" className="btn-ghost btn-sm ml-1 hidden sm:inline-flex">
+              {copy.signIn}
+            </Link>
+          </div>
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-8 lg:grid-cols-[1.05fr_0.95fr] lg:pb-24 lg:pt-14">
+      <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-20">
         <div className="animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-full border border-vault-border bg-vault-surface px-3 py-1 text-xs font-medium text-vault-primary">
-            <Sparkles className="size-3.5" strokeWidth={2} />
-            {copy.badge}
-          </span>
-          <h1 className="mt-5 max-w-xl text-[2.6rem] font-semibold leading-[1.06] tracking-tight text-vault-text sm:text-5xl">
-            {copy.title}
+          <p className="eyebrow">{copy.kicker}</p>
+          <h1 className="display mt-5 max-w-[36rem] text-[clamp(2.6rem,6vw,4.15rem)] leading-[1.02] text-vault-text">
+            {copy.titleLead}{' '}
+            <span className="sketch">{copy.titleAccent}</span>
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-7 text-vault-secondary sm:text-lg">{copy.description}</p>
+          <p className="mt-6 max-w-[33rem] text-[15px] leading-7 text-vault-secondary sm:text-base sm:leading-8">{copy.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to="/register"
-              className="inline-flex h-12 items-center gap-2 rounded-2xl bg-vault-accent px-6 text-sm font-semibold text-white shadow-[0_20px_44px_-24px_var(--mv-glow)] transition-transform hover:-translate-y-0.5 hover:bg-vault-accent-hover"
-            >
+            <Link to="/register" className="btn">
               {copy.start}
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4" strokeWidth={2.2} />
             </Link>
-            <a
-              href="#features"
-              className="inline-flex h-12 items-center rounded-2xl border border-vault-border bg-vault-surface px-6 text-sm font-medium text-vault-text transition-colors hover:bg-vault-surface-2"
-            >
+            <a href="#features" className="btn-ghost">
               {copy.features}
             </a>
           </div>
-          <dl className="mt-10 grid max-w-md grid-cols-3 gap-3">
-            {[['100 MB', copy.statStorage], ['5', copy.statTools], ['0', copy.statRisk]].map(([value, label]) => (
-              <div key={label} className="rounded-2xl border border-vault-border bg-vault-surface/70 px-3 py-3">
-                <dt className="text-xl font-semibold tracking-tight text-vault-text">{value}</dt>
-                <dd className="mt-1 text-[11px] leading-4 text-vault-secondary">{label}</dd>
+          <dl className="mt-11 grid max-w-lg grid-cols-3 border-t border-vault-border pt-5">
+            {[['100 MB', copy.statStorage], ['5', copy.statTools], ['0', copy.statRisk]].map(([value, label], index) => (
+              <div key={label} className={index === 0 ? '' : 'border-l border-vault-border pl-4'}>
+                <dt className="display text-[1.6rem] leading-none text-vault-text">{value}</dt>
+                <dd className="mt-2 font-mono text-[10px] uppercase leading-4 tracking-[0.11em] text-vault-secondary">{label}</dd>
               </div>
             ))}
           </dl>
         </div>
 
-        <div className="relative flex justify-center lg:justify-end">
-          <div aria-hidden="true" className="absolute inset-x-8 bottom-8 top-6 rounded-[48px] bg-vault-primary-soft blur-2xl" />
-          <div className="surface-card relative w-full max-w-sm overflow-hidden px-6 pb-6 pt-4 text-center">
-            <div aria-hidden="true" className="absolute -right-12 -top-12 size-36 rounded-full bg-vault-primary-tint blur-2xl" />
-            <div className="flex justify-center">
-              <VaultMascot size="xl" className="animate-float" />
+        <div className="relative mx-auto w-full max-w-[350px] lg:max-w-[390px]">
+          <figure className="polaroid">
+            <span aria-hidden="true" className="tape -top-3 left-1/2 z-10 -translate-x-1/2 -rotate-3" />
+            <div className="overflow-hidden rounded-[3px] border border-vault-border bg-vault-bg">
+              <div className="dotted flex justify-center px-2 pt-4">
+                <VaultMascot size="xl" className="animate-float" />
+              </div>
             </div>
-            <p className="mt-1 text-sm font-semibold text-vault-text">{copy.mascotLine}</p>
-            <p className="mx-auto mt-1 max-w-[18rem] text-xs leading-5 text-vault-secondary">{copy.mascotHint}</p>
-            <p className="mx-auto mt-4 inline-flex items-center gap-1.5 rounded-full border border-vault-border bg-vault-surface px-3 py-1.5 text-[11px] font-medium text-vault-secondary">
-              <LockKeyhole className="size-3" strokeWidth={2} />
-              {copy.encrypted}
-            </p>
-          </div>
+            <figcaption className="px-1 py-3 text-center">
+              <p className="display text-[15px] italic text-vault-text">{copy.mascotLine}</p>
+              <p className="mt-0.5 text-[11px] leading-4 text-vault-secondary">{copy.caption}</p>
+            </figcaption>
+          </figure>
+          <p className="note absolute -left-9 -top-7 z-10 hidden max-w-[12rem] px-3 py-2 font-mono text-[10.5px] leading-4 text-vault-text lg:block">
+            {copy.note}
+          </p>
         </div>
       </section>
 
-      <section id="features" className="border-y border-vault-border bg-vault-surface/70">
-        <div className="mx-auto max-w-6xl px-5 py-14 lg:py-16">
-          <h2 className="text-2xl font-semibold tracking-tight text-vault-text sm:text-3xl">{copy.essential}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-vault-secondary sm:text-base">{copy.tools}</p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
+      <section id="features" className="border-t border-vault-border py-14 lg:py-16">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="eyebrow">{copy.eyebrowFeatures}</p>
+              <h2 className="display mt-3 max-w-xl text-[1.9rem] leading-tight text-vault-text sm:text-[2.15rem]">{copy.essential}</h2>
+            </div>
+            <p className="max-w-sm text-sm leading-6 text-vault-secondary">{copy.tools}</p>
+          </div>
+
+          <div className="mt-9 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
             {copy.featureItems.map((item, index) => {
               const Icon = featureIcons[index] ?? Files
               return (
-                <article key={item.title} className="surface-card p-5 transition-transform duration-200 hover:-translate-y-1">
-                  <span className="grid size-10 place-items-center rounded-xl bg-vault-primary-soft text-vault-primary">
-                    <Icon className="size-5" strokeWidth={1.9} />
-                  </span>
-                  <h3 className="mt-4 text-sm font-semibold text-vault-text">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-vault-secondary">{item.text}</p>
+                <article key={item.title} className="border-t border-vault-border py-6">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[11px] tracking-[0.12em] text-vault-primary">{String(index + 1).padStart(2, '0')}</span>
+                    <Icon className="size-4 text-vault-primary" strokeWidth={1.7} />
+                  </div>
+                  <h3 className="display mt-3 text-[1.15rem] text-vault-text">{item.title}</h3>
+                  <p className="mt-1.5 text-[13.5px] leading-6 text-vault-secondary">{item.text}</p>
                 </article>
               )
             })}
@@ -198,38 +217,41 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-14">
-        <div
-          className="surface-card grid gap-8 overflow-hidden p-6 sm:p-10 lg:grid-cols-[1fr_0.9fr] lg:items-center"
-          style={{ background: 'linear-gradient(135deg, var(--mv-primary-soft), var(--mv-surface) 62%)' }}
-        >
+      <section className="border-t border-vault-border bg-vault-surface">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:py-16">
           <div>
-            <span className="grid size-11 place-items-center rounded-2xl bg-vault-accent text-white">
-              <ShieldCheck className="size-5" strokeWidth={2} />
-            </span>
-            <h2 className="mt-4 text-xl font-semibold tracking-tight text-vault-text sm:text-2xl">{copy.privacy}</h2>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-vault-secondary">{copy.privacyText}</p>
+            <p className="eyebrow">
+              <ShieldCheck className="size-3.5" strokeWidth={2} />
+              {copy.encrypted}
+            </p>
+            <h2 className="display mt-3 text-[1.85rem] leading-tight text-vault-text sm:text-[2.1rem]">{copy.privacy}</h2>
+            <p className="mt-3 max-w-md text-sm leading-7 text-vault-secondary">{copy.privacyText}</p>
+            <p className="display mt-7 text-[13px] italic leading-6 text-vault-secondary">— {copy.signature}</p>
           </div>
-          <ul className="space-y-3">
+          <ul className="divide-y divide-vault-border border-y border-vault-border">
             {copy.privacyPoints.map((point) => (
-              <li
-                key={point}
-                className="flex items-start gap-3 rounded-2xl border border-vault-border bg-vault-surface/80 px-4 py-3 text-sm text-vault-text"
-              >
-                <Check className="mt-0.5 size-4 shrink-0 text-vault-success" strokeWidth={2.4} />
-                <span className="leading-6">{point}</span>
+              <li key={point} className="flex items-start gap-3 py-4 text-sm leading-6 text-vault-text">
+                <Check className="mt-1 size-4 shrink-0 text-vault-success" strokeWidth={2.6} />
+                <span>{point}</span>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <footer className="border-t border-vault-border bg-vault-surface">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-vault-secondary sm:flex-row sm:items-center sm:justify-between">
-          <p>{copy.footer}</p>
-          <p className="font-medium text-vault-text">{copy.free}</p>
+      <footer>
+        <div className="mx-auto grid max-w-6xl gap-5 px-5 py-8 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div>
+            <p className="display text-[17px] leading-none text-vault-text">MyVault</p>
+            <p className="mt-2 max-w-md text-xs leading-5 text-vault-secondary">{copy.footer}</p>
+          </div>
+          <div className="font-mono text-[10px] uppercase leading-5 tracking-[0.15em] text-vault-secondary sm:text-right">
+            <p>{copy.free}</p>
+            <p>handmade · v1</p>
+          </div>
         </div>
       </footer>
     </main>
   )
 }
+

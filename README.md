@@ -141,21 +141,31 @@ Permissions-Policy); after editing it, reinstall both files under `/etc/nginx` a
 
 ## Appearance themes
 
-The interface is built from runtime design tokens, so a single attribute change reskins the whole SPA
-without shipping a second stylesheet:
+The interface is drawn on warm paper with an ink line — "paper & ink" rather than glass and gradients.
+It is built from runtime design tokens, so a single attribute change reskins the whole SPA without
+shipping a second stylesheet:
 
 - `src/index.css` defines the palette as CSS custom properties (`--mv-*`) and maps them into Tailwind
   with `@theme` (`--color-vault-surface`, `--color-vault-accent`, …). `bg-vault-accent` is the solid
   fill used by primary buttons, `text-vault-primary` is the text-safe accent ink, and
   `bg-vault-primary-soft` / `-tint` are `color-mix()` tints derived from the active surface.
-- `src/theme/appearance.ts` owns the accent list (Indigo, Violet, Teal, Emerald, Amber, Rose, Slate)
-  and the Light / Dark / Auto mode. `src/hooks/useAppearance.tsx` applies them as `data-accent` and
-  `data-mode` on `<html>`, follows `prefers-color-scheme` in Auto, updates `<meta name="theme-color">`
-  and persists the choice in `localStorage` under `myvault-appearance`.
+- Headings use a system serif stack (`--font-display`, Iowan Old Style → Georgia), meta labels use a
+  monospace stack at 10–11px, and body copy stays sans. Nothing is fetched, so the type renders offline.
+- Reusable classes live in `@layer components`, so utilities always win: `.btn` / `.btn-ghost` (ink
+  border + hard offset shadow that collapses when pressed), `.icon-btn`, `.card` / `.surface-card`,
+  `.surface-glass` (flat paper header), `.field`, `.polaroid`, `.tape`, `.note`, `.dotted`, `.eyebrow`,
+  `.display`, `.sketch` (wavy accent underline) and `.link-quiet`.
+- `src/theme/appearance.ts` owns the accent list (Indigo, Violet, Teal, Emerald, Amber, Rose, Slate —
+  muted paint-chip tones, each with a light and a dark reading colour) and the Light / Dark / Auto mode.
+  `src/hooks/useAppearance.tsx` applies them as `data-accent` and `data-mode` on `<html>`, follows
+  `prefers-color-scheme` in Auto, updates `<meta name="theme-color">` to the paper colour and persists
+  the choice in `localStorage` under `myvault-appearance`.
+- A fixed, pointer-transparent SVG noise layer (`body::after`) adds just enough paper grain to keep the
+  flat cream from looking like a default template; it costs no request and is multiplied/screened per mode.
 - The API still receives `theme: 'light'`; the appearance choice is deliberately per-browser because
   the server never stores personal display state, and dark mode is a pure CSS switch.
 - Users pick a palette from the palette button in the landing, auth and app headers, or from
-  **Settings → Appearance** (mode segmented control, accent swatches, live preview).
+  **Settings → Appearance** (mode segmented control, labelled accent chips, live preview).
 
 To add a palette, add an `AccentId` to `ACCENTS` with a swatch, then mirror the two `:root[data-accent="…"]`
 blocks (light + `[data-mode="dark"]`) in `src/index.css` and add a `accentX` label to each dictionary in

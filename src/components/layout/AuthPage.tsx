@@ -213,52 +213,56 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="aurora grid min-h-screen bg-vault-bg lg:grid-cols-[1.02fr_0.98fr]">
+    <main className="grid min-h-screen bg-vault-bg lg:grid-cols-[1.02fr_0.98fr]">
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-vault-border bg-vault-surface px-10 py-10 lg:flex">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-vault-primary-soft blur-3xl" />
         <Link to="/" className="relative flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-vault-accent text-white">
-            <Snowflake className="size-[18px]" strokeWidth={2} />
+          <span className="grid size-8 place-items-center rounded-[8px] border-[1.5px] border-vault-line bg-vault-accent text-white shadow-[2px_2px_0_var(--mv-shade)]">
+            <Snowflake className="size-4" strokeWidth={2} />
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-vault-text">MyVault</span>
+          <span className="display text-[19px] leading-none text-vault-text">MyVault</span>
         </Link>
 
         <div className="relative flex flex-col items-start gap-6">
-          <VaultMascot mood={mascotMood} size="xl" />
+          <div className="relative">
+            <span aria-hidden="true" className="tape -top-3 left-6 z-10 -rotate-6" />
+            <div className="rounded-[4px] border border-vault-border bg-vault-bg px-6 pb-2 pt-5 shadow-[4px_5px_0_color-mix(in_oklab,var(--mv-shade)_12%,transparent)]">
+              <VaultMascot mood={mascotMood} size="xl" />
+            </div>
+          </div>
           <div>
-            <h2 className="max-w-sm text-2xl font-semibold leading-snug tracking-tight text-vault-text">{copy.stageTitle}</h2>
+            <h2 className="display max-w-sm text-[1.65rem] leading-snug text-vault-text">{copy.stageTitle}</h2>
             <p className="mt-2 max-w-sm text-sm leading-6 text-vault-secondary">{copy.stageHint}</p>
           </div>
         </div>
 
-        <div className="relative space-y-3">
-          <p className="inline-flex items-center gap-2 rounded-full border border-vault-border bg-vault-surface px-3 py-1.5 text-[11px] font-medium text-vault-secondary">
-            <ShieldCheck className="size-3.5 text-vault-success" strokeWidth={2} />
+        <div className="relative">
+          <p className="eyebrow">
+            <ShieldCheck className="size-3.5" strokeWidth={2} />
             {t('encryptedBadge')}
           </p>
-          <div className="flex flex-wrap gap-2">
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
             {[
               { icon: Files, label: t('files') },
               { icon: KeyRound, label: t('passwords') },
               { icon: QrCode, label: t('qr') },
               { icon: ShieldCheck, label: t('authenticator') },
             ].map(({ icon: Icon, label }) => (
-              <span key={label} className="inline-flex items-center gap-1.5 rounded-xl border border-vault-border bg-vault-surface-2 px-2.5 py-1.5 text-[11px] font-medium text-vault-secondary">
+              <li key={label} className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.13em] text-vault-secondary">
                 <Icon className="size-3.5" strokeWidth={2} />
                 {label}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </aside>
 
       <section className="flex min-h-screen flex-col px-5 pb-10 pt-6 sm:px-8">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 lg:hidden">
-            <span className="grid size-8 place-items-center rounded-lg bg-vault-accent text-white">
+            <span className="grid size-8 place-items-center rounded-[8px] border-[1.5px] border-vault-line bg-vault-accent text-white">
               <Snowflake className="size-4" strokeWidth={2} />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-vault-text">MyVault</span>
+            <span className="display text-[17px] leading-none text-vault-text">MyVault</span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <AppearanceMenu />
@@ -267,10 +271,10 @@ export default function AuthPage() {
         </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          <div className="mb-6 flex justify-center lg:hidden">
+          <div className="mb-7 flex justify-center lg:hidden">
             {!recoveryCode && <VaultMascot mood={mascotMood} size="md" />}
           </div>
-          <h1 className="text-[1.75rem] font-semibold tracking-tight text-vault-text">{localizedTitle}</h1>
+          <h1 className="display text-[2rem] leading-tight text-vault-text">{localizedTitle}</h1>
           <p className="mt-2 text-sm leading-6 text-vault-secondary">{localizedSubtitle}</p>
 
           <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
@@ -367,7 +371,7 @@ export default function AuthPage() {
             )}
 
             {error && (
-              <p role="alert" className="rounded-xl border border-vault-danger/30 bg-vault-danger/10 px-3 py-2 text-sm text-vault-danger">
+              <p role="alert" className="rounded-[8px] border border-vault-danger/35 bg-vault-danger/10 px-3 py-2 text-sm text-vault-danger">
                 {error}
               </p>
             )}
@@ -375,7 +379,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-vault-accent text-sm font-semibold text-white transition-colors hover:bg-vault-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn w-full"
             >
               {submitting ? '…' : isRegister ? copy.createButton : isForgot ? copy.resetButton : copy.signButton}
             </button>
@@ -383,35 +387,35 @@ export default function AuthPage() {
 
           <div className="mt-5 flex items-center justify-between text-sm">
             {isRegister ? (
-              <Link to="/login" className="text-vault-secondary transition-colors hover:text-vault-text">{copy.already}</Link>
+              <Link to="/login" className="link-quiet text-vault-secondary transition-colors hover:text-vault-text">{copy.already}</Link>
             ) : isForgot ? (
-              <Link to="/login" className="text-vault-secondary transition-colors hover:text-vault-text">{copy.signin}</Link>
+              <Link to="/login" className="link-quiet text-vault-secondary transition-colors hover:text-vault-text">{copy.signin}</Link>
             ) : (
-              <Link to="/forgot-password" className="text-vault-secondary transition-colors hover:text-vault-text">{copy.forgot}</Link>
+              <Link to="/forgot-password" className="link-quiet text-vault-secondary transition-colors hover:text-vault-text">{copy.forgot}</Link>
             )}
-            <Link to="/register" className="font-medium text-vault-primary hover:underline">{copy.create}</Link>
+            <Link to="/register" className="link-quiet font-medium text-vault-primary">{copy.create}</Link>
           </div>
         </div>
       </section>
 
       {recoveryCode && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-vault-text/45 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-vault-text/40 p-5"
           role="dialog"
           aria-modal="true"
           aria-labelledby="recovery-title"
         >
-          <section className="surface-card my-auto w-full max-w-md p-6">
+          <section className="card my-auto w-full max-w-md p-6" style={{ boxShadow: '6px 7px 0 color-mix(in oklab, var(--mv-shade) 16%, transparent)' }}>
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 size-5 shrink-0 text-vault-warning" strokeWidth={1.9} />
               <div className="min-w-0 flex-1">
-                <h2 id="recovery-title" className="text-lg font-semibold text-vault-text">{copy.recoveryTitle}</h2>
-                <p className="mt-1 text-sm leading-6 text-vault-secondary">{copy.recoveryText}</p>
+                <h2 id="recovery-title" className="display text-[1.35rem] leading-tight text-vault-text">{copy.recoveryTitle}</h2>
+                <p className="mt-1.5 text-sm leading-6 text-vault-secondary">{copy.recoveryText}</p>
               </div>
               <VaultMascot mood="success" size="sm" />
             </div>
 
-            <div className="mt-5 rounded-2xl border border-vault-border bg-vault-surface-2 p-4">
+            <div className="mt-5 rounded-[6px] border border-vault-border bg-vault-surface-2 p-4">
               <code className="block break-all text-center font-mono text-sm font-semibold tracking-[0.12em] text-vault-text">{recoveryCode}</code>
             </div>
 
@@ -419,7 +423,7 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={() => void copyRecoveryCode()}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-vault-border bg-vault-surface text-sm font-medium text-vault-text transition-colors hover:bg-vault-surface-2"
+                className="btn-ghost w-full"
               >
                 <Copy className="size-4" strokeWidth={1.9} />
                 {copy.copy}
@@ -427,7 +431,7 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={downloadRecoveryCode}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-vault-border bg-vault-surface text-sm font-medium text-vault-text transition-colors hover:bg-vault-surface-2"
+                className="btn-ghost w-full"
               >
                 <Download className="size-4" strokeWidth={1.9} />
                 {copy.download}
@@ -448,7 +452,7 @@ export default function AuthPage() {
               type="button"
               disabled={!savedRecoveryCode}
               onClick={confirmRecoveryCodeSaved}
-              className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-vault-accent text-sm font-semibold text-white transition-colors hover:bg-vault-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn mt-5 w-full"
             >
               <Check className="size-4" strokeWidth={2} />
               {copy.continue}

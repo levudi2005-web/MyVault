@@ -1,5 +1,5 @@
 import { Check, Monitor, Moon, Palette, Sun } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAppearance } from '../../hooks/useAppearance'
 import { useLanguage } from '../../hooks/useLanguage'
 import { MODES } from '../../theme/appearance'
@@ -44,21 +44,21 @@ export function AppearanceMenu({ align = 'right', className = '' }: AppearanceMe
         aria-expanded={open}
         title={t('appearance')}
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex size-9 items-center justify-center rounded-xl border text-vault-secondary transition-colors hover:text-vault-primary ${open ? 'border-vault-accent bg-vault-primary-soft text-vault-primary' : 'border-vault-border bg-vault-surface hover:bg-vault-primary-soft'}`}
+        className={`icon-btn ${open ? 'border-vault-line text-vault-text' : ''}`}
       >
-        <Palette className="size-[18px]" strokeWidth={1.8} />
+        <Palette className="size-[17px]" strokeWidth={1.8} />
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label={t('appearance')}
-          className={`surface-card animate-fade-up absolute z-50 mt-2 w-[19rem] p-4 ${align === 'right' ? 'right-0' : 'left-0'}`}
-          style={{ boxShadow: 'var(--mv-shadow-lg)' }}
+          className={`card animate-fade-up absolute z-50 mt-2 w-[19rem] p-4 ${align === 'right' ? 'right-0' : 'left-0'}`}
+          style={{ boxShadow: '4px 5px 0 color-mix(in oklab, var(--mv-shade) 15%, transparent)' }}
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-vault-secondary">{t('appearance')}</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vault-secondary">{t('appearance')}</p>
 
-          <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-vault-surface-2 p-1">
+          <div className="mt-2.5 grid grid-cols-3 divide-x divide-vault-border overflow-hidden rounded-[8px] border border-vault-border">
             {MODES.map(({ id, labelKey }) => {
               const Icon = modeIcons[id]
               const active = mode === id
@@ -68,7 +68,7 @@ export function AppearanceMenu({ align = 'right', className = '' }: AppearanceMe
                   type="button"
                   onClick={() => setMode(id)}
                   aria-pressed={active}
-                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-all ${active ? 'bg-vault-surface text-vault-primary shadow-sm' : 'text-vault-secondary hover:text-vault-text'}`}
+                  className={`inline-flex h-9 items-center justify-center gap-1.5 text-xs transition-colors ${active ? 'bg-vault-primary-soft font-medium text-vault-primary' : 'text-vault-secondary hover:bg-vault-surface-2 hover:text-vault-text'}`}
                 >
                   <Icon className="size-3.5" strokeWidth={1.9} />
                   {t(labelKey)}
@@ -77,8 +77,8 @@ export function AppearanceMenu({ align = 'right', className = '' }: AppearanceMe
             })}
           </div>
 
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-vault-secondary">{t('accentColor')}</p>
-          <div className="mt-3 grid grid-cols-7 gap-1.5">
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-vault-secondary">{t('accentColor')}</p>
+          <div className="mt-2.5 flex items-center gap-2">
             {accents.map((option) => {
               const active = accent === option.id
               return (
@@ -89,16 +89,16 @@ export function AppearanceMenu({ align = 'right', className = '' }: AppearanceMe
                   aria-pressed={active}
                   aria-label={t(option.labelKey)}
                   title={t(option.labelKey)}
-                  className={`grid size-8 place-items-center rounded-full transition-transform hover:scale-110 ${active ? 'ring-2 ring-offset-2' : ''}`}
-                  style={{ backgroundColor: option.swatch, color: '#fff', ...(active ? { '--tw-ring-color': option.swatch, '--tw-ring-offset-color': 'var(--mv-surface)' } as CSSProperties : {}) }}
+                  className={`grid size-7 place-items-center rounded-[5px] border-[1.5px] text-white transition-transform hover:-translate-y-0.5 ${active ? 'border-vault-line' : 'border-transparent'}`}
+                  style={{ backgroundColor: option.swatch }}
                 >
-                  {active && <Check className="size-4" strokeWidth={3} />}
+                  {active && <Check className="size-3.5" strokeWidth={3.2} />}
                 </button>
               )
             })}
           </div>
 
-          <p className="mt-3 text-[11px] leading-5 text-vault-secondary">{t('appearanceLocalHint')}</p>
+          <p className="mt-3.5 border-t border-vault-border pt-3 text-[11px] leading-5 text-vault-secondary">{t('appearanceLocalHint')}</p>
         </div>
       )}
     </div>

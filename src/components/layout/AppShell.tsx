@@ -33,9 +33,9 @@ export default function AppShell() {
   const accountName = session.user?.displayName || session.user?.email || 'MyVault'
   const initials = accountName.split(/\s+/).map((part) => part[0] ?? '').join('').slice(0, 2).toUpperCase()
   const navClass = (isActive: boolean, collapsedStyle: boolean) =>
-    `group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm transition-all duration-150 ${collapsedStyle ? 'md:justify-center md:px-0' : ''} ${
+    `group relative flex h-10 items-center gap-3 rounded-[8px] px-3 text-[13.5px] transition-colors ${collapsedStyle ? 'md:justify-center md:px-0' : ''} ${
       isActive
-        ? 'bg-vault-primary-soft font-medium text-vault-primary'
+        ? 'bg-vault-primary-soft font-medium text-vault-text'
         : 'text-vault-secondary hover:bg-vault-surface-2 hover:text-vault-text'
     }`
 
@@ -50,7 +50,7 @@ export default function AppShell() {
       {mobileOpen && (
         <button
           aria-label={t('closeMenu')}
-          className="fixed inset-0 z-20 bg-vault-text/40 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-20 bg-vault-text/40 md:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -60,12 +60,12 @@ export default function AppShell() {
           collapsed ? 'md:w-[84px]' : 'md:w-[272px]'
         } ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
-        <div className={`flex h-[72px] shrink-0 items-center px-4 ${collapsed ? 'md:justify-center' : 'justify-between'}`}>
-          <Link to="/app" className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-vault-accent text-white shadow-[0_12px_26px_-14px_var(--mv-glow)]">
-              <Snowflake className="size-5" strokeWidth={2} />
+        <div className={`flex h-[68px] shrink-0 items-center px-4 ${collapsed ? 'md:justify-center' : 'justify-between'}`}>
+          <Link to="/app" className="flex items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-[8px] border-[1.5px] border-vault-line bg-vault-accent text-white shadow-[2px_2px_0_var(--mv-shade)]">
+              <Snowflake className="size-[18px]" strokeWidth={2} />
             </span>
-            <span className={`text-[15px] font-semibold tracking-tight text-vault-text ${collapsed ? 'md:hidden' : ''}`}>MyVault</span>
+            <span className={`display text-[18px] leading-none text-vault-text ${collapsed ? 'md:hidden' : ''}`}>MyVault</span>
           </Link>
           <button
             type="button"
@@ -80,7 +80,7 @@ export default function AppShell() {
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
           {!collapsed && (
-            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-vault-secondary">{t('main')}</p>
+            <p className="eyebrow eyebrow--plain px-3 pb-2 pt-3 text-[10px]">{t('main')}</p>
           )}
           {links.map(({ key, to, icon: Icon, end }) => (
             <NavLink
@@ -93,7 +93,7 @@ export default function AppShell() {
             >
               {({ isActive }) => (
                 <>
-                  {isActive && <span className="absolute left-0 top-1/2 hidden h-5 w-1 -translate-y-1/2 rounded-full bg-vault-accent md:block" />}
+                  {isActive && <span className="absolute -left-3 top-1/2 hidden h-4 w-[3px] -translate-y-1/2 bg-vault-accent md:block" />}
                   <Icon className="size-[18px] shrink-0" strokeWidth={1.9} />
                   <span className={collapsed ? 'md:hidden' : ''}>{t(key)}</span>
                 </>
@@ -101,9 +101,9 @@ export default function AppShell() {
             </NavLink>
           ))}
 
-          <div className="my-3 border-t border-vault-border" />
+          <div className="rule-dotted my-3" />
           {!collapsed && (
-            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-vault-secondary">{t('system')}</p>
+            <p className="eyebrow eyebrow--plain px-3 pb-2 text-[10px]">{t('system')}</p>
           )}
           <NavLink
             to="/app/settings"
@@ -113,7 +113,7 @@ export default function AppShell() {
           >
             {({ isActive }) => (
               <>
-                {isActive && <span className="absolute left-0 top-1/2 hidden h-5 w-1 -translate-y-1/2 rounded-full bg-vault-accent md:block" />}
+                {isActive && <span className="absolute -left-3 top-1/2 hidden h-4 w-[3px] -translate-y-1/2 bg-vault-accent md:block" />}
                 <Settings className="size-[18px] shrink-0" strokeWidth={1.9} />
                 <span className={collapsed ? 'md:hidden' : ''}>{t('settings')}</span>
               </>
@@ -122,7 +122,7 @@ export default function AppShell() {
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
-            className={`hidden h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-vault-secondary transition-colors hover:bg-vault-surface-2 hover:text-vault-text md:flex ${collapsed ? 'md:justify-center md:px-0' : ''}`}
+            className={`hidden h-10 w-full items-center gap-3 rounded-[8px] px-3 text-[13px] text-vault-secondary transition-colors hover:bg-vault-surface-2 hover:text-vault-text md:flex ${collapsed ? 'md:justify-center md:px-0' : ''}`}
             title={collapsed ? t('expandSidebar') : t('collapseMenu')}
             aria-label={collapsed ? t('expandSidebar') : t('collapseMenu')}
           >
@@ -133,9 +133,9 @@ export default function AppShell() {
         </nav>
 
         <div className="border-t border-vault-border p-3">
-          <div className={`flex items-center gap-3 rounded-2xl bg-vault-surface-2 p-2.5 ${collapsed ? 'md:flex-col md:gap-2' : ''}`}>
+          <div className={`flex items-center gap-3 rounded-[10px] border border-vault-border bg-vault-bg p-2.5 ${collapsed ? 'md:flex-col md:gap-2' : ''}`}>
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-vault-primary-soft text-xs font-semibold text-vault-primary"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-vault-border bg-vault-primary-soft font-mono text-[11px] font-semibold text-vault-primary"
               title={session.user?.email}
             >
               {initials}
@@ -160,18 +160,18 @@ export default function AppShell() {
       </aside>
 
       <main className={`${collapsed ? 'md:pl-[84px]' : 'md:pl-[272px]'} min-h-screen transition-[padding] duration-200`}>
-        <header className="surface-glass sticky top-0 z-10 flex h-[72px] items-center gap-3 border-b border-vault-border px-4 sm:px-6">
+        <header className="surface-glass sticky top-0 z-10 flex h-[68px] items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
             aria-label={t('openMenu')}
-            className="rounded-xl p-2 text-vault-secondary transition-colors hover:bg-vault-surface-2 hover:text-vault-text md:hidden"
+            className="icon-btn md:hidden"
             onClick={() => setMobileOpen(true)}
           >
             <Menu className="size-5" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-[15px] font-semibold tracking-tight text-vault-text">{t(title)}</h1>
-            <p className="hidden items-center gap-1 text-[11px] text-vault-secondary sm:flex">
+            <h1 className="display truncate text-[19px] leading-tight text-vault-text">{t(title)}</h1>
+            <p className="hidden items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-vault-secondary sm:flex">
               <ShieldCheck className="size-3" strokeWidth={2} />
               {t('encryptedBadge')}
             </p>
@@ -181,7 +181,7 @@ export default function AppShell() {
             <LanguageSwitcher />
             <Link
               to="/app/settings"
-              className="hidden size-9 place-items-center rounded-full border border-vault-border bg-vault-primary-soft text-xs font-semibold text-vault-primary transition-colors hover:border-vault-accent sm:grid"
+              className="icon-btn hidden font-mono text-[11px] font-semibold text-vault-primary sm:grid"
               title={session.user?.email}
             >
               {initials}
@@ -191,13 +191,13 @@ export default function AppShell() {
               onClick={() => void signOut()}
               title={t('signOut')}
               aria-label={t('signOut')}
-              className="rounded-xl p-2 text-vault-secondary transition-colors hover:bg-vault-surface-2 hover:text-vault-text"
+              className="icon-btn"
             >
               <LogOut className="size-4" strokeWidth={1.9} />
             </button>
           </div>
         </header>
-        <div className="aurora mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-5xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
           <Outlet />
         </div>
       </main>

@@ -76,59 +76,61 @@ export default function PublicSharePage() {
 
   return (
     <main className="grid min-h-screen place-items-center bg-vault-bg px-5 py-10">
-      <section className="w-full max-w-md rounded-lg border border-vault-border bg-vault-surface p-6">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-vault-text">
-            <LockKeyhole className="size-5 text-vault-primary" strokeWidth={1.8} />
-            MyVault
+      <section className="card w-full max-w-md p-6" style={{ boxShadow: '5px 6px 0 color-mix(in oklab, var(--mv-shade) 14%, transparent)' }}>
+        <div className="flex items-center justify-between gap-3 border-b border-vault-border pb-4">
+          <Link to="/" className="flex items-center gap-2.5 text-vault-text">
+            <span className="grid size-8 place-items-center rounded-[8px] border-[1.5px] border-vault-line bg-vault-accent text-white">
+              <LockKeyhole className="size-4" strokeWidth={2} />
+            </span>
+            <span className="display text-[17px] leading-none">MyVault</span>
           </Link>
-          <span className="text-xs text-vault-secondary">{t('sharePageTitle')}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-vault-secondary">{t('sharePageTitle')}</span>
         </div>
 
         {loading ? (
           <p className="mt-8 text-sm text-vault-secondary">{t('loading')}</p>
         ) : error ? (
-          <div role="alert" className="mt-8 rounded-md border border-vault-danger/30 bg-vault-surface p-4 text-sm text-vault-danger">
+          <div role="alert" className="mt-8 rounded-[8px] border border-vault-danger/35 bg-vault-surface p-4 text-sm text-vault-danger">
             <ShieldAlert className="mb-2 size-5" />
             {error}
           </div>
         ) : view ? (
           <div className="mt-6">
             <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-md bg-vault-bg text-vault-secondary">
-                <FileText className="size-5" />
+              <span className="grid size-10 shrink-0 place-items-center rounded-[8px] border border-vault-border bg-vault-bg text-vault-secondary">
+                <FileText className="size-5" strokeWidth={1.8} />
               </span>
               <div className="min-w-0">
-                <h1 className="break-words text-base font-semibold text-vault-text">{view.fileName}</h1>
-                <p className="mt-1 text-xs text-vault-secondary">{t('encryptedFile')} · {formatSize(view.sizeBytes)}</p>
+                <h1 className="display break-words text-[1.25rem] leading-tight text-vault-text">{view.fileName}</h1>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-vault-secondary">{t('encryptedFile')} · {formatSize(view.sizeBytes)}</p>
               </div>
             </div>
 
-            <dl className="mt-5 space-y-2 text-sm">
-              <div className="flex justify-between gap-3">
+            <dl className="mt-5 divide-y divide-vault-border border-y border-vault-border text-sm">
+              <div className="flex justify-between gap-3 py-2.5">
                 <dt className="text-vault-secondary">{t('permission')}</dt>
                 <dd className="text-vault-text">{t(view.permission === 'download' ? 'downloadAccess' : 'readOnly')}</dd>
               </div>
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-3 py-2.5">
                 <dt className="text-vault-secondary">{t('expires')}</dt>
                 <dd className="text-vault-text">{view.expiresAt ? new Date(view.expiresAt).toLocaleDateString(locale) : t('never')}</dd>
               </div>
               {view.remainingDownloads !== null && (
-                <div className="flex justify-between gap-3">
+                <div className="flex justify-between gap-3 py-2.5">
                   <dt className="text-vault-secondary">{t('remainingDownloads')}</dt>
                   <dd className="text-vault-text">{view.remainingDownloads}</dd>
                 </div>
               )}
             </dl>
 
-            <p className="mt-5 rounded-md bg-vault-bg p-3 text-xs leading-5 text-vault-secondary">{t('sharePageHint')}</p>
+            <p className="mt-5 rounded-[6px] border border-vault-border bg-vault-bg p-3 text-xs leading-5 text-vault-secondary">{t('sharePageHint')}</p>
 
             {view.permission === 'download' ? (
               <button
                 type="button"
                 onClick={() => void download()}
                 disabled={downloading}
-                className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-vault-accent px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Download className="size-4" />
                 {downloading ? '…' : t('downloadFile')}

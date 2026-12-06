@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 /*
- * Design tokens
- * -------------
- * Tailwind utilities resolve --color-vault-* at runtime, so every accent and the
- * light/dark switch is one attribute change on <html> (data-accent/data-mode).
+ * Design tokens — "paper & ink"
+ * ------------------------------
+ * Everything is drawn on warm paper with a dark ink line. Tailwind utilities
+ * resolve --color-vault-* at runtime, so the light/dark switch and the accent
+ * palettes are one attribute change on <html> (data-mode / data-accent).
  * Components never hardcode a palette colour.
  */
 @theme {
@@ -21,141 +22,155 @@
   --color-vault-text: var(--mv-text);
   --color-vault-secondary: var(--mv-secondary);
   --color-vault-border: var(--mv-border);
+  --color-vault-line: var(--mv-line-strong);
 
   --color-vault-success: var(--mv-success);
   --color-vault-warning: var(--mv-warning);
   --color-vault-danger: var(--mv-danger);
 
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --radius-vault: 20px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-vault: 14px;
 }
 
 :root {
-  --mv-bg: #f5f7fc;
-  --mv-surface: #ffffff;
-  --mv-surface-2: #eff3fa;
-  --mv-text: #0f172a;
-  --mv-secondary: #64748b;
-  --mv-border: #e3e9f4;
+  /* Paper, ink and the small pile of tokens the whole UI is drawn with. */
+  --mv-bg: #f1ebdf;
+  --mv-surface: #faf6eb;
+  --mv-surface-2: #e9e1d0;
+  --mv-text: #211c15;
+  --mv-secondary: #6b6252;
+  --mv-border: #d8ceb9;
+  --mv-line-strong: #2a231a;
+  --mv-shade: #2a231a;
+  --mv-on-primary: #fdfaf2;
 
-  --mv-success: #0f9d67;
-  --mv-warning: #c9821b;
-  --mv-danger: #d64545;
+  --mv-success: #4d7838;
+  --mv-warning: #a4681a;
+  --mv-danger: #a43a39;
 
   /* Indigo is the default accent. */
-  --mv-primary: #5267e8;
-  --mv-primary-hover: #4356cc;
-  --mv-primary-ink: #4051d8;
+  --mv-primary: #3c4a90;
+  --mv-primary-hover: #313c76;
+  --mv-primary-ink: #303c74;
 
   /* Derived tints follow the active surface, so they adapt to dark mode too. */
-  --mv-primary-soft: color-mix(in oklab, var(--mv-primary) 9%, var(--mv-surface));
-  --mv-primary-tint: color-mix(in oklab, var(--mv-primary) 17%, var(--mv-surface));
-  --mv-ring: color-mix(in oklab, var(--mv-primary) 45%, transparent);
+  --mv-primary-soft: color-mix(in oklab, var(--mv-primary) 11%, var(--mv-surface));
+  --mv-primary-tint: color-mix(in oklab, var(--mv-primary) 22%, var(--mv-surface));
+  --mv-ring: color-mix(in oklab, var(--mv-primary) 32%, transparent);
 
-  --mv-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 28px -18px rgb(15 23 42 / 0.28);
-  --mv-shadow-lg: 0 28px 70px -40px rgb(15 23 42 / 0.45);
-  --mv-glow: color-mix(in oklab, var(--mv-primary) 30%, transparent);
+  --mv-shadow-sm: 0 1px 0 color-mix(in oklab, var(--mv-line-strong) 8%, transparent);
+  --mv-shadow-lg: 0 18px 34px -22px color-mix(in oklab, var(--mv-shade) 55%, transparent);
 
   color-scheme: light;
 }
 
 :root[data-mode="dark"] {
-  --mv-bg: #070c18;
-  --mv-surface: #0f1626;
-  --mv-surface-2: #162034;
-  --mv-text: #e8eefc;
-  --mv-secondary: #94a3bd;
-  --mv-border: #1f2b44;
+  /* The same sheet of paper, seen with the lamp off. */
+  --mv-bg: #12100c;
+  --mv-surface: #1b1813;
+  --mv-surface-2: #241f18;
+  --mv-text: #ebe1cf;
+  --mv-secondary: #a2967f;
+  --mv-border: #372f24;
+  --mv-line-strong: #5c5140;
+  --mv-shade: #000000;
 
-  --mv-success: #45d69c;
-  --mv-warning: #f0b25a;
-  --mv-danger: #ff8a8a;
+  --mv-success: #8fbd73;
+  --mv-warning: #dba25a;
+  --mv-danger: #e88b8a;
 
-  --mv-primary-soft: color-mix(in oklab, var(--mv-primary) 22%, var(--mv-surface));
-  --mv-primary-tint: color-mix(in oklab, var(--mv-primary) 32%, var(--mv-surface));
+  --mv-primary-soft: color-mix(in oklab, var(--mv-primary) 24%, var(--mv-surface));
+  --mv-primary-tint: color-mix(in oklab, var(--mv-primary) 38%, var(--mv-surface));
 
-  --mv-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -26px rgb(0 0 0 / 0.7);
-  --mv-shadow-lg: 0 36px 90px -40px rgb(0 0 0 / 0.8);
+  --mv-shadow-sm: 0 1px 0 rgb(0 0 0 / 0.45);
+  --mv-shadow-lg: 0 22px 44px -24px rgb(0 0 0 / 0.75);
 
   color-scheme: dark;
 }
 
-/* Accent palettes: saturated fill for light mode, deep fill + bright ink for dark. */
+/*
+ * Accent palettes. Each one is a pair: a muted ink for light paper and a
+ * slightly brighter reading colour on dark paper. Nothing neon — these are
+ * picked like paint chips, not like gradients.
+ */
 :root[data-accent="indigo"] {
-  --mv-primary: #5267e8;
-  --mv-primary-hover: #4356cc;
-  --mv-primary-ink: #4051d8;
+  --mv-primary: #3c4a90;
+  --mv-primary-hover: #313c76;
+  --mv-primary-ink: #303c74;
 }
 :root[data-mode="dark"][data-accent="indigo"] {
-  --mv-primary: #4f63e8;
-  --mv-primary-hover: #6478f2;
-  --mv-primary-ink: #a7b6ff;
+  --mv-primary: #4b5bad;
+  --mv-primary-hover: #5c6cc0;
+  --mv-primary-ink: #b9c2f5;
 }
 
 :root[data-accent="violet"] {
-  --mv-primary: #7a4fe0;
-  --mv-primary-hover: #6740c9;
-  --mv-primary-ink: #6b3fd0;
+  --mv-primary: #6b4a7c;
+  --mv-primary-hover: #583b66;
+  --mv-primary-ink: #5b3f6a;
 }
 :root[data-mode="dark"][data-accent="violet"] {
-  --mv-primary: #6f4bda;
-  --mv-primary-hover: #8260ea;
-  --mv-primary-ink: #c9b4ff;
+  --mv-primary: #7d5a90;
+  --mv-primary-hover: #8e6aa2;
+  --mv-primary-ink: #dcc4ec;
 }
 
 :root[data-accent="teal"] {
-  --mv-primary: #0d8a80;
-  --mv-primary-hover: #0a726a;
-  --mv-primary-ink: #0b7a72;
+  --mv-primary: #2f716b;
+  --mv-primary-hover: #275e59;
+  --mv-primary-ink: #28625d;
 }
 :root[data-mode="dark"][data-accent="teal"] {
-  --mv-primary: #0e8c82;
-  --mv-primary-hover: #12a499;
-  --mv-primary-ink: #6fe7db;
+  --mv-primary: #3b847d;
+  --mv-primary-hover: #4a9a92;
+  --mv-primary-ink: #a9e2db;
 }
 
 :root[data-accent="emerald"] {
-  --mv-primary: #0f8f5f;
-  --mv-primary-hover: #0b7550;
-  --mv-primary-ink: #0a7a51;
+  --mv-primary: #4d6a3b;
+  --mv-primary-hover: #3f5830;
+  --mv-primary-ink: #435b34;
 }
 :root[data-mode="dark"][data-accent="emerald"] {
-  --mv-primary: #0d8659;
-  --mv-primary-hover: #12a06b;
-  --mv-primary-ink: #6fe6b6;
+  --mv-primary: #5d7f47;
+  --mv-primary-hover: #6e9456;
+  --mv-primary-ink: #c3dfad;
 }
 
 :root[data-accent="amber"] {
-  --mv-primary: #b27312;
-  --mv-primary-hover: #965f0c;
-  --mv-primary-ink: #9a6408;
+  --mv-primary: #a4681a;
+  --mv-primary-hover: #8a5613;
+  --mv-primary-ink: #8a5613;
 }
 :root[data-mode="dark"][data-accent="amber"] {
-  --mv-primary: #b1761a;
-  --mv-primary-hover: #c98a26;
-  --mv-primary-ink: #ffc678;
+  --mv-primary: #b57a24;
+  --mv-primary-hover: #c98d34;
+  --mv-primary-ink: #f2cd92;
 }
 
 :root[data-accent="rose"] {
-  --mv-primary: #c2455f;
-  --mv-primary-hover: #a83a51;
-  --mv-primary-ink: #b03a53;
+  --mv-primary: #a44a4c;
+  --mv-primary-hover: #8b3d3f;
+  --mv-primary-ink: #8f3d3f;
 }
 :root[data-mode="dark"][data-accent="rose"] {
-  --mv-primary: #bd4359;
-  --mv-primary-hover: #d1546c;
-  --mv-primary-ink: #ff9fb4;
+  --mv-primary: #b6585a;
+  --mv-primary-hover: #c76a6c;
+  --mv-primary-ink: #f2babb;
 }
 
 :root[data-accent="slate"] {
-  --mv-primary: #465a7d;
-  --mv-primary-hover: #384a68;
-  --mv-primary-ink: #3c4e6d;
+  --mv-primary: #4a463e;
+  --mv-primary-hover: #3b3831;
+  --mv-primary-ink: #3d3a32;
 }
 :root[data-mode="dark"][data-accent="slate"] {
-  --mv-primary: #445a80;
-  --mv-primary-hover: #546d97;
-  --mv-primary-ink: #b6c7e4;
+  --mv-primary: #6a6458;
+  --mv-primary-hover: #7d7668;
+  --mv-primary-ink: #d6cdbc;
 }
 
 :root {
@@ -185,6 +200,24 @@ body {
   background: var(--mv-bg);
   color: var(--mv-text);
   transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* A whisper of paper tooth over the page: a fine dot screen, no images and no
+ * requests. Kept extremely faint so it reads as texture, never as a halftone. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image: radial-gradient(color-mix(in oklab, var(--mv-line-strong) 6%, transparent) 0.6px, transparent 0.7px);
+  background-size: 5px 5px;
+}
+
+:root[data-mode="dark"] body::after {
+  opacity: 0.5;
+  background-image: radial-gradient(color-mix(in oklab, #f3e9d5 7%, transparent) 0.6px, transparent 0.7px);
 }
 
 button,
@@ -226,25 +259,164 @@ a {
   background-color: var(--mv-border);
 }
 
-/* Ambient light behind a page; every page gets the active accent for free. */
-.aurora {
-  position: relative;
-  isolation: isolate;
+/*
+ * Component layer: utilities always win over these, so `hidden`, `w-full`,
+ * `text-[13px]` … keep working on top of a component class.
+ */
+@layer components {
+/*
+ * Typography helpers
+ * The display face is a system serif on purpose: it ships with the OS, costs
+ * nothing to load, and gives the headings a set-by-hand feel.
+ */
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
-.aurora::before {
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--mv-secondary);
+}
+
+.eyebrow::before {
   content: "";
-  position: absolute;
-  inset: -180px -60px auto;
-  height: 460px;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(42% 55% at 18% 18%, var(--mv-primary-soft), transparent 72%),
-    radial-gradient(38% 48% at 82% 4%, var(--mv-primary-soft), transparent 70%);
-  filter: blur(6px);
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
 }
 
+.eyebrow--plain::before {
+  display: none;
+}
+
+/* A wavy underline that reads like a pen stroke and follows the accent. */
+.sketch {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in oklab, var(--mv-primary) 55%, transparent);
+  text-underline-offset: 0.16em;
+}
+
+.link-quiet {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  transition: text-decoration-color 140ms ease;
+}
+
+.link-quiet:hover {
+  text-decoration-color: currentColor;
+}
+
+
+/*
+ * Buttons
+ * Ink border, paper fill, hard offset shadow. Pressing a button moves it into
+ * its own shadow — the tiny physical detail that makes a UI feel made, not
+ * generated.
+ */
+.btn,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border: 1.5px solid var(--mv-line-strong);
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.btn {
+  background: var(--mv-primary);
+  color: var(--mv-on-primary);
+  box-shadow: 2px 2px 0 var(--mv-shade);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--mv-primary-hover);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--mv-shade);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: var(--mv-surface);
+  color: var(--mv-text);
+  box-shadow: 2px 2px 0 color-mix(in oklab, var(--mv-shade) 22%, transparent);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--mv-surface-2);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 color-mix(in oklab, var(--mv-shade) 22%, transparent);
+}
+
+.btn-ghost:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.btn-sm,
+.btn-ghost.btn-sm {
+  height: 2.15rem;
+  padding-inline: 0.8rem;
+  font-size: 0.8125rem;
+}
+
+.btn:disabled,
+.btn-ghost:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Quiet icon / text buttons used in headers and toolbars. */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--mv-border);
+  border-radius: 8px;
+  background: var(--mv-surface);
+  color: var(--mv-secondary);
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.icon-btn:hover {
+  color: var(--mv-text);
+  border-color: color-mix(in oklab, var(--mv-line-strong) 45%, var(--mv-border));
+  background: var(--mv-surface-2);
+}
+
+/*
+ * Surfaces
+ */
+.card,
 .surface-card {
   border-radius: var(--radius-vault);
   border: 1px solid var(--mv-border);
@@ -252,50 +424,93 @@ a {
   box-shadow: var(--mv-shadow-sm);
 }
 
+/* Kept as the shell header surface: flat paper, no blur, one hairline. */
 .surface-glass {
-  border: 1px solid color-mix(in oklab, var(--mv-border) 80%, transparent);
-  background: color-mix(in oklab, var(--mv-surface) 84%, transparent);
-  backdrop-filter: blur(14px) saturate(130%);
+  border-bottom: 1px solid var(--mv-border);
+  background: color-mix(in oklab, var(--mv-surface) 94%, var(--mv-bg));
+}
+
+/* A simple dot screen for banded sections. */
+.dotted {
+  background-image: radial-gradient(color-mix(in oklab, var(--mv-line-strong) 22%, transparent) 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: 0 0;
 }
 
 .field {
-  height: 2.75rem;
+  height: 2.7rem;
   width: 100%;
-  border-radius: 0.75rem;
+  border-radius: 9px;
   border: 1px solid var(--mv-border);
   background: var(--mv-surface);
-  padding-inline: 0.875rem;
-  font-size: 0.875rem;
+  padding-inline: 0.8rem;
+  font-size: 0.9rem;
   color: var(--mv-text);
   outline: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
 .field::placeholder {
-  color: color-mix(in oklab, var(--mv-secondary) 75%, transparent);
+  color: color-mix(in oklab, var(--mv-secondary) 72%, transparent);
 }
 
 .field:focus {
-  border-color: var(--mv-primary);
-  box-shadow: 0 0 0 4px var(--mv-ring);
+  border-color: color-mix(in oklab, var(--mv-line-strong) 60%, var(--mv-border));
+  box-shadow: 0 0 0 3px var(--mv-primary-soft);
 }
+
+/* Handmade props: a taped photo and a sticky note. */
+.polaroid {
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid var(--mv-border);
+  background: var(--mv-surface);
+  padding: 0.9rem 0.9rem 0;
+  box-shadow: 5px 6px 0 color-mix(in oklab, var(--mv-shade) 14%, transparent);
+  transform: rotate(-1.3deg);
+}
+
+.tape {
+  position: absolute;
+  width: 5.2rem;
+  height: 1.45rem;
+  background: color-mix(in oklab, var(--mv-primary) 22%, var(--mv-surface));
+  border-left: 1px dashed color-mix(in oklab, var(--mv-line-strong) 18%, transparent);
+  border-right: 1px dashed color-mix(in oklab, var(--mv-line-strong) 18%, transparent);
+  opacity: 0.9;
+}
+
+.note {
+  border-radius: 3px;
+  border: 1px solid color-mix(in oklab, var(--mv-warning) 42%, var(--mv-border));
+  background: color-mix(in oklab, var(--mv-warning) 16%, var(--mv-surface));
+  box-shadow: 3px 4px 0 color-mix(in oklab, var(--mv-shade) 15%, transparent);
+  transform: rotate(2deg);
+}
+
+.rule-dotted {
+  border: 0;
+  border-top: 1.5px dotted color-mix(in oklab, var(--mv-line-strong) 25%, transparent);
+}
+
+} /* @layer components */
 
 @keyframes vault-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-8px); }
 }
 
 @keyframes vault-fade-up {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-float {
-  animation: vault-float 7s ease-in-out infinite;
+  animation: vault-float 8.5s ease-in-out infinite;
 }
 
 .animate-fade-up {
-  animation: vault-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vault-fade-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -314,5 +529,4 @@ a {
     transition-duration: 1ms !important;
   }
 }
-
 
