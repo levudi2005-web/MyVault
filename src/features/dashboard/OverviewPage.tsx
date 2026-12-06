@@ -1,0 +1,144 @@
+import { ArrowRight, Clock3, FileText, FolderPlus, KeyRound, QrCode, Upload, type LucideIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useLanguage } from '../../hooks/useLanguage'
+import { listFiles, type VaultFile } from '../../services/mock/files.service'
+import { getSettings } from '../../services/mock/settings.service'
+import { VaultMascot } from '../../components/shared/VaultMascot'
+
+const STORAGE_LIMIT = 100 * 1024 * 1024
+const formatSize = (size: number) => size < 1024 * 1024 ? `${(size / 1024).toFixed(0)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`
+
+export default function OverviewPage() {
+  const { t, language } = useLanguage()
+  const [files, setFiles] = useState<VaultFile[]>([])
+  const [displayName, setDisplayName] = useState('Alex Morgan')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  async function loadFiles(showLoading = true) {
+    if (showLoading) setLoading(true)
+    setError(null)
+    try {
+      setFiles(await listFiles())
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not load vault data.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    void listFiles().then((items) => {
+      if (active) setFiles(items)
+    }).catch((caught: unknown) => {
+      if (active) setError(caught instanceof Error ? caught.message : 'Could not load vault data.')
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    void Promise.resolve().then(() => {
+      const settings = getSettings()
+      if (active) setDisplayName(settings.displayName)
+    }).catch((caught: unknown) => {
+      if (active) setError(caught instanceof Error ? caught.message : 'Could not load user settings.')
+    })
+    return () => { active = false }
+  }, [])
+
+  const used = files.filter((file) => !file.isFolder).reduce((total, file) => total + file.size, 0)
+  const percent = Math.min(100, (used / STORAGE_LIMIT) * 100)
+  const recent = files.filter((file) => !file.isFolder).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4)
+  const actions: { label: string; to: string; icon: LucideIcon }[] = [
+    { label: t('uploadFile'), to: '/app/files', icon: Upload },
+    { label: t('createFolder'), to: '/app/files', icon: FolderPlus },
+    { label: t('generateQr'), to: '/app/qr', icon: QrCode },
+    { label: t('addPassword'), to: '/app/passwords', icon: KeyRound },
+  ]
+
+  return (
+    <div className="space-y-6">
+      <div className="flex min-h-[92px] items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-vault-text">{t('welcome')}, {displayName.split(' ')[0]}</h2>
+          <p className="mt-1 text-sm text-vault-secondary">{t('overviewHint')}</p>
+        </div>
+        <VaultMascot />
+      </div>
+
+      <section className="rounded-lg border border-vault-border bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-vault-text">{t('storage')}</p>
+            <p className="mt-2 text-2xl font-semibold text-vault-text">
+              {loading ? '—' : formatSize(used)} <span className="text-sm font-normal text-vault-secondary">{t('of')} 100 MB</span>
+            </p>
+            <p className="mt-1 text-sm text-vault-secondary">{t('freePlan')} · {loading ? '—' : formatSize(STORAGE_LIMIT - used)} {t('storageRemaining')}</p>
+          </div>
+          <span className="rounded-md bg-vault-bg px-2.5 py-1 text-xs font-medium text-vault-secondary">100 MB</span>
+        </div>
+        <div className="mt-5 h-2 overflow-hidden rounded-full bg-vault-bg" role="progressbar" aria-label={t('storage')} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full rounded-full bg-vault-primary transition-[width]" style={{ width: `${percent}%` }} />
+        </div>
+        <div className="mt-2 flex justify-between text-xs text-vault-secondary">
+          <span>{loading ? '—' : `${percent.toFixed(1)}% ${t('used')}`}</span><span>{t('freePlan')}</span>
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-vault-text">{t('quickActions')}</h3>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {actions.map(({ label, to, icon: Icon }) => (
+            <Link key={to + label} to={to} className="flex min-h-20 items-center gap-3 rounded-lg border border-vault-border bg-white px-4 py-3 text-sm font-medium text-vault-text hover:border-vault-primary/40 hover:bg-[#FCFCFF]">
+              <span className="grid size-9 shrink-0 place-items-center rounded-md bg-vault-bg text-vault-primary"><Icon className="size-[18px]" strokeWidth={1.8} /></span>
+              <span>{label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
+        <section className="overflow-hidden rounded-lg border border-vault-border bg-white">
+          <div className="flex items-center justify-between border-b border-vault-border px-5 py-4">
+            <h3 className="text-sm font-semibold text-vault-text">{t('recentFiles')}</h3>
+            <Link to="/app/files" className="inline-flex items-center gap-1 text-xs font-medium text-vault-primary">{t('viewAll')} <ArrowRight className="size-3.5" /></Link>
+          </div>
+          {loading ? <div className="p-5 text-sm text-vault-secondary">{t('loading')}</div> : error ? (
+            <div className="p-5 text-sm text-vault-danger">{error} <button type="button" className="ml-2 underline" onClick={() => void loadFiles()}>{t('retry')}</button></div>
+          ) : recent.length ? (
+            <div className="divide-y divide-vault-border">
+              {recent.map((file) => (
+                <Link to="/app/files" key={file.id} className="flex items-center gap-3 px-5 py-3.5 hover:bg-vault-bg/60">
+                  <span className="grid size-9 place-items-center rounded-md bg-vault-bg text-vault-secondary"><FileText className="size-4" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-vault-text">{file.name}</span>
+                    <span className="text-xs text-vault-secondary">{formatSize(file.size)}</span>
+                  </span>
+                  <span className="hidden text-xs text-vault-secondary sm:block">{new Date(file.updatedAt).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'vi' ? 'vi-VN' : 'en-US')}</span>
+                </Link>
+              ))}
+            </div>
+          ) : <p className="p-5 text-sm text-vault-secondary">{t('noFiles')}</p>}
+        </section>
+
+        <section className="rounded-lg border border-vault-border bg-white">
+          <div className="border-b border-vault-border px-5 py-4"><h3 className="text-sm font-semibold text-vault-text">{t('recentActivity')}</h3></div>
+          <div className="space-y-4 p-5">
+            {recent.length ? recent.slice(0, 3).map((file, index) => (
+              <div key={file.id} className="flex gap-3">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-vault-bg text-vault-secondary">{index === 0 ? <Clock3 className="size-4" /> : <FileText className="size-4" />}</span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm text-vault-text">{t(index === 0 ? 'added' : 'updatedActivity')} {file.name}</p>
+                  <p className="mt-1 text-xs text-vault-secondary">{new Date(file.updatedAt).toLocaleString(language === 'zh' ? 'zh-CN' : language === 'vi' ? 'vi-VN' : 'en-US')}</p>
+                </div>
+              </div>
+            )) : <p className="text-sm text-vault-secondary">{t('emptyActivity')}</p>}
+          </div>
+        </section>
+      </div>
+      <p className="text-xs text-vault-secondary">{t('demoNotice')}</p>
+    </div>
+  )
+}

@@ -1,0 +1,282 @@
+.vault-mascot {
+  --gaze-x: 0px;
+  --gaze-y: 0px;
+  width: 76px;
+  height: 92px;
+  flex: 0 0 76px;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.vault-mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mascot-shadow {
+  fill: #172033;
+  opacity: 0.08;
+}
+
+.mascot-leg,
+.mascot-body,
+.mascot-belly,
+.mascot-arm-shape,
+.mascot-hand,
+.mascot-cover-hand,
+.mascot-raised-arm,
+.mascot-raised-hand {
+  stroke: #34446f;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.mascot-leg,
+.mascot-body,
+.mascot-arm-shape,
+.mascot-hand,
+.mascot-cover-hand,
+.mascot-raised-arm,
+.mascot-raised-hand {
+  fill: #dfe5ff;
+}
+
+.mascot-body {
+  fill: #5267e8;
+}
+
+.mascot-belly,
+.mascot-face {
+  fill: #fff;
+}
+
+.mascot-lock {
+  fill: none;
+  stroke: #5267e8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.mascot-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: mascot-head-tilt 7s ease-in-out infinite;
+}
+
+.mascot-ear {
+  fill: #dfe5ff;
+  stroke: #34446f;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.mascot-face {
+  stroke: #34446f;
+  stroke-width: 2;
+}
+
+.mascot-brow,
+.mascot-mouth,
+.mascot-worried-mouth,
+.mascot-smile {
+  fill: none;
+  stroke: #34446f;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.mascot-eye {
+  fill: #172033;
+  transform: translate(var(--gaze-x), var(--gaze-y));
+  animation: mascot-eye-blink 5.2s ease-in-out infinite;
+}
+
+.mascot-closed-eye {
+  opacity: 0;
+  animation: mascot-lid-blink 5.2s ease-in-out infinite;
+}
+
+.mascot-worried-mouth,
+.mascot-smile,
+.mascot-blush,
+.mascot-cover-hands,
+.mascot-success-hands,
+.mascot-thumb-arms,
+.mascot-thumb-hands {
+  opacity: 0;
+}
+
+.mascot-thumb-arm-outline,
+.mascot-thumb-arm {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.mascot-thumb-arm-outline {
+  stroke: #34446f;
+  stroke-width: 11;
+}
+
+.mascot-thumb-arm {
+  stroke: #dfe5ff;
+  stroke-width: 7;
+}
+
+.mascot-thumb-hand {
+  fill: #dfe5ff;
+  stroke: #34446f;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.mascot-closed-eye {
+  fill: #172033;
+}
+
+.mascot-mouth {
+  animation: mascot-mouth-change 6.5s ease-in-out infinite;
+}
+
+.mascot-blush {
+  fill: #f3a5ab;
+}
+
+.mascot-torso {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: mascot-breathe 4.8s ease-in-out infinite;
+}
+
+.mascot-arm {
+  transform-box: view-box;
+  transform-origin: 30px 60px;
+  animation: mascot-arm-sway 5s ease-in-out infinite;
+}
+
+.mascot-arm--right {
+  transform-origin: 70px 60px;
+  animation-delay: -2.5s;
+}
+
+.vault-mascot--hover .mascot-head {
+  animation: none;
+  transform: rotate(4deg);
+}
+
+.vault-mascot--password-focus .mascot-head {
+  animation: none;
+  transform: rotate(-2deg);
+}
+
+.vault-mascot--password-focus .mascot-eye,
+.vault-mascot--password-focus .mascot-brow,
+.vault-mascot--password-focus .mascot-mouth {
+  opacity: 0;
+}
+
+.vault-mascot--password-focus .mascot-cover-hands {
+  opacity: 1;
+}
+
+.vault-mascot--password-focus .mascot-cover-hand {
+  animation: mascot-cover 220ms ease-out both;
+}
+
+.vault-mascot--password-weak .mascot-head {
+  animation: none;
+  transform: rotate(-7deg) translateY(2px);
+}
+
+.vault-mascot--password-weak .mascot-brow {
+  transform: translateY(2px);
+}
+
+.vault-mascot--password-weak .mascot-worried-mouth {
+  opacity: 1;
+}
+
+.vault-mascot--password-weak .mascot-mouth,
+.vault-mascot--password-weak .mascot-eye {
+  opacity: 0;
+}
+
+.vault-mascot--password-strong .mascot-head,
+.vault-mascot--success .mascot-head {
+  animation: none;
+  transform: rotate(2deg);
+}
+
+.vault-mascot--password-strong .mascot-smile,
+.vault-mascot--success .mascot-smile {
+  opacity: 1;
+}
+
+.vault-mascot--password-strong .mascot-mouth,
+.vault-mascot--success .mascot-mouth {
+  opacity: 0;
+}
+
+.vault-mascot--password-strong .mascot-thumb-arms,
+.vault-mascot--password-strong .mascot-thumb-hands {
+  opacity: 1;
+}
+
+.vault-mascot--password-strong .mascot-arm {
+  opacity: 0;
+}
+
+.vault-mascot--success .mascot-success-hands {
+  opacity: 1;
+}
+
+.vault-mascot--success .mascot-arm {
+  opacity: 0;
+}
+
+@keyframes mascot-head-tilt {
+  0%, 35%, 100% { transform: rotate(0); }
+  45%, 60% { transform: rotate(-3deg); }
+  72%, 86% { transform: rotate(2deg); }
+}
+
+@keyframes mascot-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+
+@keyframes mascot-arm-sway {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-2deg); }
+}
+
+@keyframes mascot-mouth-change {
+  0%, 72%, 100% { opacity: 1; }
+  73%, 75% { opacity: 0; }
+}
+
+@keyframes mascot-eye-blink {
+  0%, 46%, 50%, 96%, 100% { transform: translate(var(--gaze-x), var(--gaze-y)) scaleY(1); }
+  48%, 98% { transform: translate(var(--gaze-x), var(--gaze-y)) scaleY(0.08); }
+}
+
+@keyframes mascot-lid-blink {
+  0%, 46%, 50%, 96%, 100% { opacity: 0; }
+  48%, 98% { opacity: 1; }
+}
+
+@keyframes mascot-cover {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-mascot *,
+  .vault-mascot *::before,
+  .vault-mascot *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

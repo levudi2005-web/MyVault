@@ -1,0 +1,10 @@
+# Local development overrides for `wrangler dev`.
+# Copy to `.dev.vars` (gitignored) — Wrangler gives these precedence over `vars`.
+# NEVER reuse this pepper for a real deployment: set it with
+#   wrangler secret put TOKEN_PEPPER
+ENVIRONMENT=development
+APP_ORIGIN=http://localhost:5173
+SHARE_LINK_BASE=http://localhost:5173
+TOKEN_PEPPER=dev-only-pepper-change-me
+# Optional: enables Cloudflare Turnstile on register/login/recover.
+# TURNSTILE_SECRET=

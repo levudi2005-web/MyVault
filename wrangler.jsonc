@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "myvault-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "myvault-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "database/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "myvault-files"
+    }
+  ],
+  "vars": {
+    // Deployed values are production-safe on purpose. For local development copy
+    // `.dev.vars.example` to `.dev.vars` (gitignored): Wrangler gives those values
+    // precedence over `vars` during `wrangler dev`, so `ENVIRONMENT` stays
+    // "development" locally while a plain `wrangler deploy` cannot fall back to it.
+    "ENVIRONMENT": "production",
+    "APP_ORIGIN": "https://vault.example.com",
+    "SHARE_LINK_BASE": "https://vault.example.com",
+    "TURNSTILE_SITE_KEY": "",
+    "ARGON2_MEMORY_KIB": "19456",
+    "ARGON2_ITERATIONS": "3"
+  },
+  // Secrets are never stored in this file. Before the first deploy run:
+  //   wrangler secret put TOKEN_PEPPER       (>= 16 chars, random; required)
+  //   wrangler secret put TURNSTILE_SECRET   (optional, enables bot protection)
+  // Without TOKEN_PEPPER the Worker refuses to hash session/share tokens outside
+  // development/test, so a misconfigured deployment fails closed instead of open.
+  "dev": {
+    "port": 8787
+  }
+}
