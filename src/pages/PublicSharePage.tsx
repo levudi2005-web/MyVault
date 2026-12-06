@@ -76,7 +76,7 @@ export default function PublicSharePage() {
 
   return (
     <main className="grid min-h-screen place-items-center bg-vault-bg px-5 py-10">
-      <section className="w-full max-w-md rounded-lg border border-vault-border bg-white p-6">
+      <section className="w-full max-w-md rounded-lg border border-vault-border bg-vault-surface p-6">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 font-semibold text-vault-text">
             <LockKeyhole className="size-5 text-vault-primary" strokeWidth={1.8} />
@@ -88,7 +88,7 @@ export default function PublicSharePage() {
         {loading ? (
           <p className="mt-8 text-sm text-vault-secondary">{t('loading')}</p>
         ) : error ? (
-          <div role="alert" className="mt-8 rounded-md border border-vault-danger/30 bg-white p-4 text-sm text-vault-danger">
+          <div role="alert" className="mt-8 rounded-md border border-vault-danger/30 bg-vault-surface p-4 text-sm text-vault-danger">
             <ShieldAlert className="mb-2 size-5" />
             {error}
           </div>
@@ -128,7 +128,7 @@ export default function PublicSharePage() {
                 type="button"
                 onClick={() => void download()}
                 disabled={downloading}
-                className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-vault-primary px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-vault-accent px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Download className="size-4" />
                 {downloading ? '…' : t('downloadFile')}

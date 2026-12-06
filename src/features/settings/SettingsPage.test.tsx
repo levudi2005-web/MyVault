@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '../../hooks/useLanguage'
+import { AppearanceProvider } from '../../hooks/useAppearance'
 
 // The recovery code is encoded straight from the in-memory vault key, so the
 // session store and the profile endpoints are stubbed with an unlocked vault.
@@ -58,9 +59,11 @@ import { changePassword } from '../../services/vault/auth'
 
 function renderSettings() {
   render(
-    <LanguageProvider>
-      <SettingsPage />
-    </LanguageProvider>,
+    <AppearanceProvider>
+      <LanguageProvider>
+        <SettingsPage />
+      </LanguageProvider>
+    </AppearanceProvider>,
   )
 }
 
@@ -129,5 +132,34 @@ describe('settings security tab', () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith('Master password updated. Other devices were signed out.')
     })
+  })
+})
+
+describe('settings appearance tab', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('myvault-language', 'en')
+    vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-mode')
+    document.documentElement.removeAttribute('data-accent')
+  })
+
+  it('applies the chosen mode and accent to the document and remembers them', async () => {
+    renderSettings()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Appearance' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }))
+    expect(document.documentElement.dataset.mode).toBe('dark')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Teal' }))
+    expect(document.documentElement.dataset.accent).toBe('teal')
+    expect(JSON.parse(localStorage.getItem('myvault-appearance') ?? '{}')).toEqual({ mode: 'dark', accent: 'teal' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }))
+    expect(document.documentElement.dataset.mode).toBe('light')
   })
 })

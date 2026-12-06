@@ -11,13 +11,13 @@ export function LanguageSwitcher() {
 
   return (
     <label className="inline-flex items-center gap-2">
-      <Languages className="size-4 text-vault-secondary" strokeWidth={1.8} />
+      <Languages className="hidden size-4 text-vault-secondary sm:block" strokeWidth={1.8} />
       <span className="sr-only">{t('language')}</span>
       <select
         value={language}
         onChange={handleChange}
         aria-label={t('language')}
-        className="h-9 rounded-md border border-vault-border bg-white px-2 text-sm text-vault-text outline-none focus:border-vault-primary"
+        className="h-9 rounded-xl border border-vault-border bg-vault-surface px-2.5 text-sm text-vault-text outline-none transition-colors hover:bg-vault-surface-2 focus:border-vault-accent"
       >
         <option value="en">English</option>
         <option value="zh">中文</option>

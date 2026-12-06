@@ -1,23 +1,167 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens
+ * -------------
+ * Tailwind utilities resolve --color-vault-* at runtime, so every accent and the
+ * light/dark switch is one attribute change on <html> (data-accent/data-mode).
+ * Components never hardcode a palette colour.
+ */
 @theme {
-  --color-vault-bg: #F8FAFC;
-  --color-vault-surface: #FFFFFF;
-  --color-vault-primary: #5267E8;
-  --color-vault-primary-hover: #4356CC;
-  --color-vault-text: #172033;
-  --color-vault-secondary: #718096;
-  --color-vault-border: #E8ECF2;
-  --color-vault-success: #16A36A;
-  --color-vault-warning: #D99A35;
-  --color-vault-danger: #D95353;
+  --color-vault-bg: var(--mv-bg);
+  --color-vault-surface: var(--mv-surface);
+  --color-vault-surface-2: var(--mv-surface-2);
+
+  --color-vault-primary: var(--mv-primary-ink);
+  --color-vault-primary-soft: var(--mv-primary-soft);
+  --color-vault-primary-tint: var(--mv-primary-tint);
+  --color-vault-accent: var(--mv-primary);
+  --color-vault-accent-hover: var(--mv-primary-hover);
+
+  --color-vault-text: var(--mv-text);
+  --color-vault-secondary: var(--mv-secondary);
+  --color-vault-border: var(--mv-border);
+
+  --color-vault-success: var(--mv-success);
+  --color-vault-warning: var(--mv-warning);
+  --color-vault-danger: var(--mv-danger);
+
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-vault: 20px;
+}
+
+:root {
+  --mv-bg: #f5f7fc;
+  --mv-surface: #ffffff;
+  --mv-surface-2: #eff3fa;
+  --mv-text: #0f172a;
+  --mv-secondary: #64748b;
+  --mv-border: #e3e9f4;
+
+  --mv-success: #0f9d67;
+  --mv-warning: #c9821b;
+  --mv-danger: #d64545;
+
+  /* Indigo is the default accent. */
+  --mv-primary: #5267e8;
+  --mv-primary-hover: #4356cc;
+  --mv-primary-ink: #4051d8;
+
+  /* Derived tints follow the active surface, so they adapt to dark mode too. */
+  --mv-primary-soft: color-mix(in oklab, var(--mv-primary) 9%, var(--mv-surface));
+  --mv-primary-tint: color-mix(in oklab, var(--mv-primary) 17%, var(--mv-surface));
+  --mv-ring: color-mix(in oklab, var(--mv-primary) 45%, transparent);
+
+  --mv-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 28px -18px rgb(15 23 42 / 0.28);
+  --mv-shadow-lg: 0 28px 70px -40px rgb(15 23 42 / 0.45);
+  --mv-glow: color-mix(in oklab, var(--mv-primary) 30%, transparent);
+
+  color-scheme: light;
+}
+
+:root[data-mode="dark"] {
+  --mv-bg: #070c18;
+  --mv-surface: #0f1626;
+  --mv-surface-2: #162034;
+  --mv-text: #e8eefc;
+  --mv-secondary: #94a3bd;
+  --mv-border: #1f2b44;
+
+  --mv-success: #45d69c;
+  --mv-warning: #f0b25a;
+  --mv-danger: #ff8a8a;
+
+  --mv-primary-soft: color-mix(in oklab, var(--mv-primary) 22%, var(--mv-surface));
+  --mv-primary-tint: color-mix(in oklab, var(--mv-primary) 32%, var(--mv-surface));
+
+  --mv-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -26px rgb(0 0 0 / 0.7);
+  --mv-shadow-lg: 0 36px 90px -40px rgb(0 0 0 / 0.8);
+
+  color-scheme: dark;
+}
+
+/* Accent palettes: saturated fill for light mode, deep fill + bright ink for dark. */
+:root[data-accent="indigo"] {
+  --mv-primary: #5267e8;
+  --mv-primary-hover: #4356cc;
+  --mv-primary-ink: #4051d8;
+}
+:root[data-mode="dark"][data-accent="indigo"] {
+  --mv-primary: #4f63e8;
+  --mv-primary-hover: #6478f2;
+  --mv-primary-ink: #a7b6ff;
+}
+
+:root[data-accent="violet"] {
+  --mv-primary: #7a4fe0;
+  --mv-primary-hover: #6740c9;
+  --mv-primary-ink: #6b3fd0;
+}
+:root[data-mode="dark"][data-accent="violet"] {
+  --mv-primary: #6f4bda;
+  --mv-primary-hover: #8260ea;
+  --mv-primary-ink: #c9b4ff;
+}
+
+:root[data-accent="teal"] {
+  --mv-primary: #0d8a80;
+  --mv-primary-hover: #0a726a;
+  --mv-primary-ink: #0b7a72;
+}
+:root[data-mode="dark"][data-accent="teal"] {
+  --mv-primary: #0e8c82;
+  --mv-primary-hover: #12a499;
+  --mv-primary-ink: #6fe7db;
+}
+
+:root[data-accent="emerald"] {
+  --mv-primary: #0f8f5f;
+  --mv-primary-hover: #0b7550;
+  --mv-primary-ink: #0a7a51;
+}
+:root[data-mode="dark"][data-accent="emerald"] {
+  --mv-primary: #0d8659;
+  --mv-primary-hover: #12a06b;
+  --mv-primary-ink: #6fe6b6;
+}
+
+:root[data-accent="amber"] {
+  --mv-primary: #b27312;
+  --mv-primary-hover: #965f0c;
+  --mv-primary-ink: #9a6408;
+}
+:root[data-mode="dark"][data-accent="amber"] {
+  --mv-primary: #b1761a;
+  --mv-primary-hover: #c98a26;
+  --mv-primary-ink: #ffc678;
+}
+
+:root[data-accent="rose"] {
+  --mv-primary: #c2455f;
+  --mv-primary-hover: #a83a51;
+  --mv-primary-ink: #b03a53;
+}
+:root[data-mode="dark"][data-accent="rose"] {
+  --mv-primary: #bd4359;
+  --mv-primary-hover: #d1546c;
+  --mv-primary-ink: #ff9fb4;
+}
+
+:root[data-accent="slate"] {
+  --mv-primary: #465a7d;
+  --mv-primary-hover: #384a68;
+  --mv-primary-ink: #3c4e6d;
+}
+:root[data-mode="dark"][data-accent="slate"] {
+  --mv-primary: #445a80;
+  --mv-primary-hover: #546d97;
+  --mv-primary-ink: #b6c7e4;
 }
 
 :root {
   font-family: var(--font-sans);
-  color: #172033;
-  background: #F8FAFC;
+  color: var(--mv-text);
+  background: var(--mv-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -30,13 +174,17 @@
 
 html {
   min-width: 320px;
-  background: #F8FAFC;
+  background: var(--mv-bg);
+  scroll-behavior: smooth;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background: var(--mv-bg);
+  color: var(--mv-text);
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 button,
@@ -50,3 +198,121 @@ button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
+::selection {
+  background: var(--mv-primary-tint);
+  color: var(--mv-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mv-ring);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mv-border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: var(--mv-border);
+}
+
+/* Ambient light behind a page; every page gets the active accent for free. */
+.aurora {
+  position: relative;
+  isolation: isolate;
+}
+
+.aurora::before {
+  content: "";
+  position: absolute;
+  inset: -180px -60px auto;
+  height: 460px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 55% at 18% 18%, var(--mv-primary-soft), transparent 72%),
+    radial-gradient(38% 48% at 82% 4%, var(--mv-primary-soft), transparent 70%);
+  filter: blur(6px);
+}
+
+.surface-card {
+  border-radius: var(--radius-vault);
+  border: 1px solid var(--mv-border);
+  background: var(--mv-surface);
+  box-shadow: var(--mv-shadow-sm);
+}
+
+.surface-glass {
+  border: 1px solid color-mix(in oklab, var(--mv-border) 80%, transparent);
+  background: color-mix(in oklab, var(--mv-surface) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+.field {
+  height: 2.75rem;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--mv-border);
+  background: var(--mv-surface);
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  color: var(--mv-text);
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.field::placeholder {
+  color: color-mix(in oklab, var(--mv-secondary) 75%, transparent);
+}
+
+.field:focus {
+  border-color: var(--mv-primary);
+  box-shadow: 0 0 0 4px var(--mv-ring);
+}
+
+@keyframes vault-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes vault-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float {
+  animation: vault-float 7s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: vault-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float,
+  .animate-fade-up {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+  }
+}
+
+

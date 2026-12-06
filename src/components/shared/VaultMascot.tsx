@@ -3,12 +3,24 @@ import './VaultMascot.css'
 
 export type MascotMood = 'idle' | 'password-focus' | 'password-weak' | 'password-strong' | 'success' | 'hover'
 
+export type MascotSize = 'sm' | 'md' | 'lg' | 'xl'
+
 interface VaultMascotProps {
   mood?: MascotMood
+  size?: MascotSize
   label?: string
+  className?: string
 }
 
-export function VaultMascot({ mood = 'idle', label = 'MyVault mascot' }: VaultMascotProps) {
+/**
+ * "Snowy" — the MyVault snowman.
+ *
+ * Three stacked snowballs, long two-jointed twig arms and a scarf that follows
+ * the active accent colour. The eyes track the pointer, the arms sway and wave
+ * on their own, and the mood prop swaps the face / arm pose (covering the eyes
+ * while a master password is typed, cheering on success, ...).
+ */
+export function VaultMascot({ mood = 'idle', size = 'md', label = 'MyVault mascot', className = '' }: VaultMascotProps) {
   const [isHovered, setIsHovered] = useState(false)
   const mascotRef = useRef<HTMLDivElement>(null)
   const activeMood = mood === 'idle' && isHovered ? 'hover' : mood
@@ -17,72 +29,120 @@ export function VaultMascot({ mood = 'idle', label = 'MyVault mascot' }: VaultMa
     const bounds = event.currentTarget.getBoundingClientRect()
     const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2
     const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2
-    mascotRef.current?.style.setProperty('--gaze-x', `${x * 1.5}px`)
-    mascotRef.current?.style.setProperty('--gaze-y', `${y * 1.2}px`)
+    mascotRef.current?.style.setProperty('--gaze-x', `${(x * 2).toFixed(2)}px`)
+    mascotRef.current?.style.setProperty('--gaze-y', `${(y * 1.6).toFixed(2)}px`)
   }
 
   return (
     <div
       ref={mascotRef}
-      className={`vault-mascot vault-mascot--${activeMood}`}
+      className={`vault-mascot vault-mascot--${size} vault-mascot--${activeMood} ${className}`.trim()}
       role="img"
       aria-label={label}
       onPointerEnter={() => setIsHovered(true)}
       onPointerMove={trackPointer}
-      onPointerLeave={() => setIsHovered(false)}
+      onPointerLeave={() => {
+        setIsHovered(false)
+        mascotRef.current?.style.setProperty('--gaze-x', '0px')
+        mascotRef.current?.style.setProperty('--gaze-y', '0px')
+      }}
     >
-      <svg viewBox="0 0 100 120" aria-hidden="true" focusable="false">
-        <ellipse className="mascot-shadow" cx="50" cy="112" rx="26" ry="4" />
-        <path className="mascot-leg" d="M39 87v14c0 3-2 5-5 5h-3a4 4 0 0 0 0 8h15a4 4 0 0 0 4-4V87z" />
-        <path className="mascot-leg" d="M61 87v14c0 3 2 5 5 5h3a4 4 0 0 1 0 8H54a4 4 0 0 1-4-4V87z" />
-        <g className="mascot-torso">
-          <rect className="mascot-body" x="25" y="46" width="50" height="48" rx="17" />
-          <rect className="mascot-belly" x="34" y="59" width="32" height="26" rx="9" />
-          <path className="mascot-lock" d="M46 69v-2a4 4 0 0 1 8 0v2m-9 0h10v8H45z" />
-        </g>
-        <g className="mascot-arms">
+      <svg viewBox="0 0 170 210" aria-hidden="true" focusable="false">
+        <ellipse className="mascot-shadow" cx="85" cy="202" rx="47" ry="5.5" />
+
+        <g className="mascot-body-group">
+          {/* Bottom snowball with the vault emblem. */}
+          <circle className="mascot-snow" cx="85" cy="158" r="40" />
+          <path className="mascot-shine" d="M62 136c-6 8-7 19-3 28" />
+          <g className="mascot-emblem">
+            <circle className="mascot-emblem-disc" cx="85" cy="158" r="11" />
+            <path className="mascot-emblem-key" d="M85 151.5v13M82.2 154.6h5.6" />
+          </g>
+
+          {/* Middle snowball. */}
+          <circle className="mascot-snow" cx="85" cy="112" r="29" />
+          <path className="mascot-shine mascot-shine--mid" d="M69 93c-5 6-6 13-4 20" />
+          <circle className="mascot-coal" cx="85" cy="105" r="2.1" />
+          <circle className="mascot-coal" cx="85" cy="114" r="2.1" />
+          <circle className="mascot-coal" cx="85" cy="123" r="2.1" />
+
+          {/* Long twig arms: shoulder joint + elbow joint + three fingers. */}
           <g className="mascot-arm mascot-arm--left">
-            <path className="mascot-arm-shape" d="M29 56c-7 0-12 5-12 12v7c0 4 3 7 7 7s7-3 7-7v-4h5V57z" />
-            <circle className="mascot-hand" cx="24" cy="75" r="6" />
+            <path className="mascot-twig" d="M62 104C50 97 42 90 34 79" />
+            <g className="mascot-forearm mascot-forearm--left">
+              <path className="mascot-twig" d="M34 79C29 67 25 54 23 41" />
+              <g className="mascot-hand mascot-hand--left">
+                <path className="mascot-twig mascot-finger" d="M23 41 12 33" />
+                <path className="mascot-twig mascot-finger" d="M23 41 22 28" />
+                <path className="mascot-twig mascot-finger" d="M23 41 33 31" />
+              </g>
+            </g>
           </g>
           <g className="mascot-arm mascot-arm--right">
-            <path className="mascot-arm-shape" d="M71 56c7 0 12 5 12 12v7c0 4-3 7-7 7s-7-3-7-7v-4h-5V57z" />
-            <circle className="mascot-hand" cx="76" cy="75" r="6" />
+            <path className="mascot-twig" d="M108 104C120 97 128 90 136 79" />
+            <g className="mascot-forearm mascot-forearm--right">
+              <path className="mascot-twig" d="M136 79C141 67 145 54 147 41" />
+              <g className="mascot-hand mascot-hand--right">
+                <path className="mascot-twig mascot-finger" d="M147 41 158 33" />
+                <path className="mascot-twig mascot-finger" d="M147 41 148 28" />
+                <path className="mascot-twig mascot-finger" d="M147 41 137 31" />
+              </g>
+            </g>
           </g>
-        </g>
-        <g className="mascot-thumb-arms">
-          <path className="mascot-thumb-arm-outline" d="m35 61-12-11m42 11 12-11" />
-          <path className="mascot-thumb-arm" d="m35 61-12-11m42 11 12-11" />
-        </g>
-        <g className="mascot-head">
-          <path className="mascot-ear" d="M28 24 20 18v15h9m43-9 8-6v15h-9" />
-          <rect className="mascot-face" x="23" y="11" width="54" height="43" rx="19" />
-          <path className="mascot-brow mascot-brow--left" d="M34 27q5-4 10 0" />
-          <path className="mascot-brow mascot-brow--right" d="M56 27q5-4 10 0" />
-          <g className="mascot-eyes">
-            <ellipse className="mascot-eye" cx="40" cy="33" rx="3.1" ry="4" />
-            <ellipse className="mascot-eye" cx="60" cy="33" rx="3.1" ry="4" />
-            <ellipse className="mascot-closed-eye" cx="40" cy="33" rx="4" ry="1.2" />
-            <ellipse className="mascot-closed-eye" cx="60" cy="33" rx="4" ry="1.2" />
+
+          {/* Head. */}
+          <g className="mascot-head">
+            <circle className="mascot-snow" cx="85" cy="66" r="23" />
+
+            <g className="mascot-eyes">
+              <ellipse className="mascot-eye" cx="77" cy="64" rx="2.9" ry="3.7" />
+              <ellipse className="mascot-eye" cx="93" cy="64" rx="2.9" ry="3.7" />
+              <ellipse className="mascot-lid" cx="77" cy="64" rx="3.8" ry="1.1" />
+              <ellipse className="mascot-lid" cx="93" cy="64" rx="3.8" ry="1.1" />
+            </g>
+
+            <path className="mascot-brow" d="M71 56.5q6-3.5 11-.4" />
+            <path className="mascot-brow" d="M88 56.1q5-3.1 11 .4" />
+            <path className="mascot-worried-brow" d="M71 55.5q6 2.6 11 1" />
+            <path className="mascot-worried-brow" d="M88 56.5q5-1.6 11-1" />
+
+            <path className="mascot-carrot" d="M84 66.5c5 1.1 9 2.8 12.5 5.1-4 1.4-8.3 1.6-12.5.6z" />
+            <path className="mascot-smile" d="M76.5 78.5q8.5 6.5 17 0" />
+            <path className="mascot-mouth" d="M79 80.5q6 4 12 0" />
+            <path className="mascot-worried-mouth" d="M79 82q6-4.5 12 0" />
+            <circle className="mascot-cheek" cx="69" cy="74" r="3.4" />
+            <circle className="mascot-cheek" cx="101" cy="74" r="3.4" />
+
+            {/* Beanie + pompom. */}
+            <path className="mascot-hat" d="M61 51q0-27 24-27t24 27z" />
+            <rect className="mascot-hat-band" x="59" y="47" width="52" height="9.5" rx="4.75" />
+            <path className="mascot-hat-ribs" d="M72 50v-16M85 49V26M98 50v-16" />
+            <circle className="mascot-pompom" cx="85" cy="19.5" r="6.2" />
+
+            {/* Mittens that hide the eyes while a password is typed. */}
+            <g className="mascot-cover-hands">
+              <circle className="mascot-mitten" cx="77" cy="65" r="8.2" />
+              <circle className="mascot-mitten" cx="93" cy="65" r="8.2" />
+              <circle className="mascot-mitten-thumb" cx="70.5" cy="70" r="3.4" />
+              <circle className="mascot-mitten-thumb" cx="99.5" cy="70" r="3.4" />
+            </g>
           </g>
-          <path className="mascot-mouth" d="M43 43q7 6 14 0" />
-          <path className="mascot-worried-mouth" d="M43 46q7-6 14 0" />
-          <path className="mascot-smile" d="M39 41q11 13 22 0" />
-          <path className="mascot-blush" d="M30 39q4 3 8 0m24 0q4 3 8 0" />
-        </g>
-        <g className="mascot-thumb-hands">
-          <path className="mascot-thumb-hand" transform="translate(-6 -8)" d="M21 51c-4 0-6-3-5-7l2-7c.5-2 3-2 3 0l1 2 2-8c1-3 5-2 5 1v4l2-2c2-1 4 1 3 3l-1 2c2-1 4 1 3 4l-2 5c-1 2-3 3-6 3z" />
-          <path className="mascot-thumb-hand" transform="translate(6 -8)" d="M79 51c4 0 6-3 5-7l-2-7c-.5-2-3-2-3 0l-1 2-2-8c-1-3-5-2-5 1v4l-2-2c-2-1-4 1-3 3l1 2c-2-1-4 1-3 4l2 5c1 2 3 3 6 3z" />
-        </g>
-        <g className="mascot-cover-hands">
-          <path className="mascot-cover-hand" d="M29 34c-4-5-10-2-9 3l2 8c1 4 5 6 9 5l8-3-3-11z" />
-          <path className="mascot-cover-hand" d="M71 34c4-5 10-2 9 3l-2 8c-1 4-5 6-9 5l-8-3 3-11z" />
-        </g>
-        <g className="mascot-success-hands">
-          <path className="mascot-raised-arm" d="M31 59 21 48l-4-12c-1-4 5-6 7-2l5 8 9 8z" />
-          <path className="mascot-raised-arm" d="m69 59 10-11 4-12c1-4-5-6-7-2l-5 8-9 8z" />
-          <path className="mascot-raised-hand" d="M15 37q-5-1-5-6l1-8q0-4 4-3l1-5q1-4 5-2l2 3q4-2 5 2l1 10q0 6-6 10z" />
-          <path className="mascot-raised-hand" d="M85 37q5-1 5-6l-1-8q0-4-4-3l-1-5q-1-4-5-2l-2 3q-4-2-5 2l-1 10q0 6 6 10z" />
+
+          {/* Scarf sits above the head so the tail flutters in front. */}
+          <g className="mascot-scarf">
+            <path className="mascot-scarf-band" d="M63 85q22 12 44 0l-1.5 8.5q-20.5 10.5-41 0z" />
+            <g className="mascot-scarf-tail">
+              <path className="mascot-scarf-tail-shape" d="M66 92q-11 7-12.5 19.5Q52.5 120 60 120q6 0 7-7.5Q69 102 75 96z" />
+            </g>
+            <path className="mascot-scarf-knot" d="M78 94q7 4 14 0l-1 6q-6 3.5-12 0z" />
+          </g>
+
+          {/* Sparkles for the success mood. */}
+          <g className="mascot-sparkles">
+            <path className="mascot-sparkle" d="M24 58l2.4 5.4 5.4 2.4-5.4 2.4L24 73.6l-2.4-5.4-5.4-2.4 5.4-2.4z" />
+            <path className="mascot-sparkle" d="M146 46l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" />
+            <path className="mascot-sparkle" d="M138 108l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z" />
+          </g>
         </g>
       </svg>
     </div>

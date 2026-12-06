@@ -88,15 +88,15 @@ export default function SharesPage() {
   }
 
   const label = 'block text-sm font-medium text-vault-text'
-  const input = 'mt-1.5 h-10 w-full rounded-md border border-vault-border bg-white px-3 text-sm outline-none focus:border-vault-primary'
+  const input = 'mt-1.5 h-10 w-full rounded-md border border-vault-border bg-vault-surface px-3 text-sm outline-none focus:border-vault-accent'
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h2 className="text-xl font-semibold text-vault-text">{t('shares')}</h2><p className="mt-1 text-sm text-vault-secondary">{t('sharesHint')}</p></div>
-        <button type="button" onClick={openCreate} disabled={!files.length} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-primary px-4 text-sm font-medium text-white disabled:opacity-50"><Plus className="size-4" />{t('addShare')}</button>
+        <button type="button" onClick={openCreate} disabled={!files.length} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-accent px-4 text-sm font-medium text-white disabled:opacity-50"><Plus className="size-4" />{t('addShare')}</button>
       </div>
-      <section className="overflow-hidden rounded-lg border border-vault-border bg-white">
+      <section className="overflow-hidden rounded-lg border border-vault-border bg-vault-surface">
         <div className="flex items-center justify-between border-b border-vault-border px-5 py-4"><h3 className="text-sm font-semibold text-vault-text">{t('shares')}</h3><span className="text-xs text-vault-secondary">{shares.length} {t('totalItems')}</span></div>
         {loading ? <p className="p-8 text-center text-sm text-vault-secondary">{t('loading')}</p> : error ? <p className="p-8 text-center text-sm text-vault-danger">{error}</p> : shares.length ? (
           <div className="divide-y divide-vault-border">
@@ -119,7 +119,7 @@ export default function SharesPage() {
           <label className={label}>{t('permission')}<select value={permission} onChange={(event) => setPermission(event.target.value as ShareEntry['permission'])} className={input}><option value="view">{t('readOnly')}</option><option value="download">{t('downloadAccess')}</option></select></label>
           <label className={label}>{t('expires')}<input required type="date" min={todayValue} value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className={input} /></label>
           <p className="text-xs leading-5 text-vault-secondary">{t('shareKeyHint')}</p>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(null)} className="h-9 rounded-md border border-vault-border px-3 text-sm">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-primary px-4 text-sm text-white">{t('save')}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(null)} className="h-9 rounded-md border border-vault-border px-3 text-sm">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-accent px-4 text-sm text-white">{t('save')}</button></div>
         </form>
       </Modal>}
     </div>

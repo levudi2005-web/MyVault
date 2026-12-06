@@ -176,23 +176,23 @@ export default function FilesPage() {
           <p className="mt-1 text-sm text-vault-secondary">{files.length} {t('totalItems')} · {t('encryptedBadge')}</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => { setName(''); setDialog({ mode: 'create' }) }} className="inline-flex h-10 items-center gap-2 rounded-md border border-vault-border bg-white px-3 text-sm font-medium text-vault-text hover:bg-vault-bg"><FolderPlus className="size-4" /> <span className="hidden sm:inline">{t('createFolder')}</span></button>
-          <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-primary px-3 text-sm font-medium text-white hover:bg-vault-primary-hover"><Upload className="size-4" />{t('upload')}</button>
+          <button type="button" onClick={() => { setName(''); setDialog({ mode: 'create' }) }} className="inline-flex h-10 items-center gap-2 rounded-md border border-vault-border bg-vault-surface px-3 text-sm font-medium text-vault-text hover:bg-vault-bg"><FolderPlus className="size-4" /> <span className="hidden sm:inline">{t('createFolder')}</span></button>
+          <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-accent px-3 text-sm font-medium text-white hover:bg-vault-accent-hover"><Upload className="size-4" />{t('upload')}</button>
           <input ref={fileInput} type="file" multiple className="hidden" onChange={(event) => void uploadSelected(event.target.files)} />
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-lg border border-vault-border bg-white p-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-lg border border-vault-border bg-vault-surface p-3 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-vault-secondary" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('search')} aria-label={t('search')} className="h-10 w-full rounded-md border border-vault-border pl-9 pr-3 text-sm outline-none focus:border-vault-primary" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('search')} aria-label={t('search')} className="h-10 w-full rounded-md border border-vault-border pl-9 pr-3 text-sm outline-none focus:border-vault-accent" />
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <div className="flex rounded-md bg-vault-bg p-1">
-            {filters.map(({ key, label }) => <button key={key} type="button" onClick={() => setFilter(key)} className={`rounded px-2.5 py-1.5 text-xs ${filter === key ? 'bg-white font-medium text-vault-text shadow-sm' : 'text-vault-secondary'}`}>{label}</button>)}
+            {filters.map(({ key, label }) => <button key={key} type="button" onClick={() => setFilter(key)} className={`rounded px-2.5 py-1.5 text-xs ${filter === key ? 'bg-vault-surface font-medium text-vault-text shadow-sm' : 'text-vault-secondary'}`}>{label}</button>)}
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} aria-label={t('sortBy')} className="h-9 min-w-0 rounded-md border border-vault-border bg-white px-2 text-xs text-vault-text">
+            <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} aria-label={t('sortBy')} className="h-9 min-w-0 rounded-md border border-vault-border bg-vault-surface px-2 text-xs text-vault-text">
               <option value="updatedAt">{t('modified')}</option><option value="name">{t('name')}</option><option value="size">{t('size')}</option>
             </select>
             <button type="button" onClick={() => setAscending(!ascending)} aria-label={t('sortBy')} title={ascending ? t('ascending') : t('descending')} className="grid size-9 shrink-0 place-items-center rounded-md border border-vault-border text-xs text-vault-secondary">{ascending ? '↑' : '↓'}</button>
@@ -209,7 +209,7 @@ export default function FilesPage() {
         {folderPath.map((folder) => <span key={folder.id} className="flex items-center gap-2"><span>/</span><button type="button" onClick={() => setFolderId(folder.id)} className="hover:text-vault-text">{folder.name}</button></span>)}
       </div>
 
-      <section className="overflow-hidden rounded-lg border border-vault-border bg-white">
+      <section className="overflow-hidden rounded-lg border border-vault-border bg-vault-surface">
         {loading ? <div className="p-10 text-center text-sm text-vault-secondary">{t('loading')}</div> : error ? (
           <div className="p-8 text-center text-sm text-vault-danger">{error}<button type="button" onClick={() => void load()} className="ml-2 underline">{t('retry')}</button></div>
         ) : visible.length === 0 ? (
@@ -217,12 +217,12 @@ export default function FilesPage() {
         ) : layout === 'list' ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
-              <thead className="border-b border-vault-border bg-[#FBFCFE] text-xs font-medium text-vault-secondary"><tr><th className="px-4 py-3">{t('name')}</th><th className="px-4 py-3">{t('type')}</th><th className="px-4 py-3">{t('size')}</th><th className="px-4 py-3">{t('modified')}</th><th className="px-4 py-3 text-right">{t('actions')}</th></tr></thead>
+              <thead className="border-b border-vault-border bg-vault-surface-2 text-xs font-medium text-vault-secondary"><tr><th className="px-4 py-3">{t('name')}</th><th className="px-4 py-3">{t('type')}</th><th className="px-4 py-3">{t('size')}</th><th className="px-4 py-3">{t('modified')}</th><th className="px-4 py-3 text-right">{t('actions')}</th></tr></thead>
               <tbody className="divide-y divide-vault-border">
                 {visible.map((file) => {
                   const Icon = fileIcon(file)
                   return <tr key={file.id} className="group hover:bg-vault-bg/50">
-                    <td className="px-4 py-3"><button type="button" onClick={() => openItem(file)} className="flex items-center gap-3 text-left"><span className={`grid size-9 shrink-0 place-items-center rounded-md ${file.isFolder ? 'bg-[#FFF8E8] text-vault-warning' : 'bg-vault-bg text-vault-secondary'}`}><Icon className="size-4" strokeWidth={1.8} /></span><span className="max-w-[260px] truncate text-sm font-medium text-vault-text">{file.name}</span></button></td>
+                    <td className="px-4 py-3"><button type="button" onClick={() => openItem(file)} className="flex items-center gap-3 text-left"><span className={`grid size-9 shrink-0 place-items-center rounded-md ${file.isFolder ? 'bg-vault-warning/10 text-vault-warning' : 'bg-vault-surface-2 text-vault-secondary'}`}><Icon className="size-4" strokeWidth={1.8} /></span><span className="max-w-[260px] truncate text-sm font-medium text-vault-text">{file.name}</span></button></td>
                     <td className="px-4 py-3 text-xs text-vault-secondary">{file.isFolder ? t('folder') : file.mimeType.split('/').pop()}</td>
                     <td className="px-4 py-3 text-xs text-vault-secondary">{formatSize(file.size)}</td>
                     <td className="px-4 py-3 text-xs text-vault-secondary">{new Date(file.updatedAt).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'vi' ? 'vi-VN' : 'en-US')}</td>
@@ -236,7 +236,7 @@ export default function FilesPage() {
           <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((file) => {
               const Icon = fileIcon(file)
-              return <article key={file.id} className="rounded-md border border-vault-border p-4 hover:border-vault-primary/40">
+              return <article key={file.id} className="rounded-md border border-vault-border p-4 hover:border-vault-accent/40">
                 <div className="flex items-start justify-between"><button type="button" onClick={() => openItem(file)} className="grid size-10 place-items-center rounded-md bg-vault-bg text-vault-secondary"><Icon className="size-5" /></button><FileActions file={file} starredLabel={t('starred')} unstarLabel={t('unstar')} openFolderLabel={t('openFolder')} actionsLabel={t('fileActions')} onOpen={() => openItem(file)} onRename={() => { setName(file.name); setDialog({ mode: 'rename', file }) }} onDelete={() => void remove(file)} onStar={() => void toggleStarred(file)} onDownload={() => void download(file)} labels={{ preview: t('preview'), rename: t('rename'), download: t('download'), delete: t('delete') }} /></div>
                 <button type="button" onClick={() => openItem(file)} className="mt-3 block max-w-full truncate text-left text-sm font-medium text-vault-text">{file.name}</button>
                 <p className="mt-1 text-xs text-vault-secondary">{file.isFolder ? t('folder') : formatSize(file.size)} · {new Date(file.updatedAt).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'vi' ? 'vi-VN' : 'en-US')}</p>
@@ -248,8 +248,8 @@ export default function FilesPage() {
 
       {dialog && <Modal title={dialog.mode === 'create' ? t('createFolder') : t('rename')} onClose={() => setDialog(null)}>
         <form onSubmit={(event) => void submitDialog(event)} className="space-y-4">
-          <label className="block text-sm font-medium text-vault-text">{t(dialog.mode === 'create' ? 'folderName' : 'name')}<input autoFocus required value={name} onChange={(event) => setName(event.target.value)} className="mt-2 h-10 w-full rounded-md border border-vault-border px-3 text-sm outline-none focus:border-vault-primary" /></label>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(null)} className="h-9 rounded-md border border-vault-border px-3 text-sm text-vault-text">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-primary px-4 text-sm font-medium text-white">{t('save')}</button></div>
+          <label className="block text-sm font-medium text-vault-text">{t(dialog.mode === 'create' ? 'folderName' : 'name')}<input autoFocus required value={name} onChange={(event) => setName(event.target.value)} className="mt-2 h-10 w-full rounded-md border border-vault-border px-3 text-sm outline-none focus:border-vault-accent" /></label>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(null)} className="h-9 rounded-md border border-vault-border px-3 text-sm text-vault-text">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-accent px-4 text-sm font-medium text-white">{t('save')}</button></div>
         </form>
       </Modal>}
 
@@ -260,7 +260,7 @@ export default function FilesPage() {
             : previewUrl && preview.mimeType === 'application/pdf' ? <iframe title={preview.name} src={previewUrl} className="h-[55vh] w-full" />
             : <p className="py-8 text-center text-sm text-vault-secondary">{t('noPreview')}</p>}
         </div>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => void download(preview)} className="inline-flex h-9 items-center gap-2 rounded-md border border-vault-border px-3 text-sm"><Download className="size-4" />{t('download')}</button><button type="button" onClick={() => setPreview(null)} className="h-9 rounded-md bg-vault-primary px-4 text-sm text-white">{t('close')}</button></div>
+        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => void download(preview)} className="inline-flex h-9 items-center gap-2 rounded-md border border-vault-border px-3 text-sm"><Download className="size-4" />{t('download')}</button><button type="button" onClick={() => setPreview(null)} className="h-9 rounded-md bg-vault-accent px-4 text-sm text-white">{t('close')}</button></div>
       </Modal>}
     </div>
   )
@@ -284,7 +284,7 @@ function FileActions({ file, starredLabel, unstarLabel, openFolderLabel, actions
   return (
     <details className="group/menu relative">
       <summary aria-label={actionsLabel} className="ml-auto grid size-8 cursor-pointer list-none place-items-center rounded-md text-vault-secondary hover:bg-vault-bg [&::-webkit-details-marker]:hidden"><Ellipsis className="size-4" /></summary>
-      <div className="absolute right-0 top-9 z-20 min-w-40 rounded-md border border-vault-border bg-white p-1 shadow-sm">
+      <div className="absolute right-0 top-9 z-20 min-w-40 rounded-md border border-vault-border bg-vault-surface p-1 shadow-sm">
         <ActionItem onClick={onOpen} icon={<Folder className="size-4" />}>{file.isFolder ? openFolderLabel : labels.preview}</ActionItem>
         {!file.isFolder && <ActionItem onClick={onDownload} icon={<Download className="size-4" />}>{labels.download}</ActionItem>}
         <ActionItem onClick={onStar} icon={<Star className={`size-4 ${file.starred ? 'fill-current' : ''}`} />}>{file.starred ? unstarLabel : starredLabel}</ActionItem>

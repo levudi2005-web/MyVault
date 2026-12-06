@@ -139,6 +139,35 @@ forwarded unchanged (no prefix stripping) and `/health` answers on the same orig
 `deploy/nginx/myvault-headers.conf` carries the shared security headers (CSP, HSTS, `X-Frame-Options`,
 Permissions-Policy); after editing it, reinstall both files under `/etc/nginx` and reload nginx.
 
+## Appearance themes
+
+The interface is built from runtime design tokens, so a single attribute change reskins the whole SPA
+without shipping a second stylesheet:
+
+- `src/index.css` defines the palette as CSS custom properties (`--mv-*`) and maps them into Tailwind
+  with `@theme` (`--color-vault-surface`, `--color-vault-accent`, …). `bg-vault-accent` is the solid
+  fill used by primary buttons, `text-vault-primary` is the text-safe accent ink, and
+  `bg-vault-primary-soft` / `-tint` are `color-mix()` tints derived from the active surface.
+- `src/theme/appearance.ts` owns the accent list (Indigo, Violet, Teal, Emerald, Amber, Rose, Slate)
+  and the Light / Dark / Auto mode. `src/hooks/useAppearance.tsx` applies them as `data-accent` and
+  `data-mode` on `<html>`, follows `prefers-color-scheme` in Auto, updates `<meta name="theme-color">`
+  and persists the choice in `localStorage` under `myvault-appearance`.
+- The API still receives `theme: 'light'`; the appearance choice is deliberately per-browser because
+  the server never stores personal display state, and dark mode is a pure CSS switch.
+- Users pick a palette from the palette button in the landing, auth and app headers, or from
+  **Settings → Appearance** (mode segmented control, accent swatches, live preview).
+
+To add a palette, add an `AccentId` to `ACCENTS` with a swatch, then mirror the two `:root[data-accent="…"]`
+blocks (light + `[data-mode="dark"]`) in `src/index.css` and add a `accentX` label to each dictionary in
+`src/hooks/useLanguage.tsx`.
+
+The mascot ("Snowy") lives in `src/components/shared/VaultMascot.tsx` + `.css`: three snowballs, long
+two-jointed twig arms, a scarf that uses the active accent and a beanie. Idle motion (bob, head tilt,
+blink, pointer-tracked gaze, arm sway and a periodic wave) is pure CSS and falls back to a static pose
+under `prefers-reduced-motion`. The `mood` prop swaps the pose: `password-focus` hides the eyes behind
+mittens while a master password is typed, `password-weak` looks worried, `password-strong` smiles and
+`success` jumps with sparkles. Sizes are `sm | md | lg | xl`.
+
 ## Routes
 
 - `/` — landing page
