@@ -28,6 +28,14 @@ cd "$REPO_DIR"
 echo "==> building SPA"
 npm run build
 
+# Record which commit is live so a deployment can be traced back to the repo:
+# https://usad.duckdns.org/version.json
+COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+DIRTY=""
+if ! git diff --quiet 2>/dev/null; then DIRTY="-dirty"; fi
+printf '{"commit":"%s%s","builtAt":"%s"}\n' "$COMMIT" "$DIRTY" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/version.json
+echo "    build $(cat dist/version.json)"
+
 echo "==> syncing sources to ${HOST}:${REMOTE_DIR}"
 rsync -az --delete \
   --exclude node_modules --exclude dist --exclude dist-server \

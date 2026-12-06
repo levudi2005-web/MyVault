@@ -117,6 +117,10 @@ deploy/deploy-vps.sh            # builds the SPA, rsyncs, rebuilds the container
 deploy/deploy-vps.sh root@host  # any other ssh target
 ```
 
+Every run records the deployed revision in `dist/version.json`, served at
+`https://usad.duckdns.org/version.json` (`{"commit":"bc3e6ca","builtAt":"…"}`), so the live site can be
+matched against a commit in this repository.
+
 One-time setup on the host:
 
 ```bash
