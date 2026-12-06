@@ -1,7 +1,11 @@
-import { Files, KeyRound, LayoutDashboard, Menu, QrCode, Settings, ShieldCheck, Share2, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { Files, KeyRound, LayoutDashboard, LogOut, Menu, QrCode, Settings, ShieldCheck, Share2, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { useLanguage } from '../../hooks/useLanguage'
+import { useAutoLock } from '../../hooks/useAutoLock'
+import { useVaultSession } from '../../hooks/useSession'
+import { logout } from '../../services/vault/auth'
 import { LanguageSwitcher } from '../shared/LanguageSwitcher'
 
 const links = [
@@ -17,9 +21,20 @@ export default function AppShell() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const { t } = useLanguage()
+  const session = useVaultSession()
+  useAutoLock()
   const title = links.find((item) => item.to === location.pathname)?.key ?? (location.pathname.startsWith('/app/settings') ? 'settings' : 'overview')
   const width = collapsed ? 'md:pl-[76px]' : 'md:pl-60'
+  const accountName = session.user?.displayName || session.user?.email || 'MyVault'
+  const initials = accountName.split(/\s+/).map((part) => part[0] ?? '').join('').slice(0, 2).toUpperCase()
+
+  async function signOut() {
+    await logout()
+    toast.success(t('signedOut'))
+    navigate('/login', { replace: true })
+  }
 
   return (
     <div className="min-h-screen bg-vault-bg">
@@ -83,7 +98,19 @@ export default function AppShell() {
           <h1 className="text-sm font-semibold text-vault-text">{t(title)}</h1>
           <div className="ml-auto flex items-center gap-3">
             <LanguageSwitcher />
-            <div className="hidden size-8 items-center justify-center rounded-full bg-[#EEF1FF] text-xs font-semibold text-vault-primary sm:flex">AM</div>
+            <span className="hidden text-sm text-vault-secondary sm:inline">{accountName}</span>
+            <span className="hidden size-8 items-center justify-center rounded-full bg-[#EEF1FF] text-xs font-semibold text-vault-primary sm:flex" title={session.user?.email}>
+              {initials}
+            </span>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              title={t('signOut')}
+              aria-label={t('signOut')}
+              className="rounded-md p-2 text-vault-secondary hover:bg-vault-bg hover:text-vault-text"
+            >
+              <LogOut className="size-4" strokeWidth={1.8} />
+            </button>
           </div>
         </header>
         <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">

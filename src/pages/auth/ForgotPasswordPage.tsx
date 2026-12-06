@@ -1,3 +1,3 @@
-import DemoAuthPage from '../../components/layout/DemoAuthPage'
+import AuthPage from '../../components/layout/AuthPage'
 
-export default DemoAuthPage
+export default AuthPage

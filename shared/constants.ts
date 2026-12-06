@@ -152,4 +152,4 @@ export const RATE_LIMITS = {
 
 export const MAX_JSON_BODY_BYTES = 512 * 1024
 export const MAX_ENCRYPTED_FILE_BYTES = 200 * 1024 * 1024
-export const MIN_MASTER_PASSWORD_LENGTH = 10
+export const MIN_MASTER_PASSWORD_LENGTH = 12

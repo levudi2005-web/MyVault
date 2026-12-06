@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { Modal } from '../../components/ui/Modal'
 import { useLanguage } from '../../hooks/useLanguage'
-import { listPasswords, removePassword, savePassword, type PasswordEntry } from '../../services/mock/passwords.service'
+import { listPasswords, removePassword, savePassword } from '../../services/vault/passwords'
+import type { PasswordDraft, PasswordEntry } from '../../services/vault/types'
 
-type PasswordDraft = Omit<PasswordEntry, 'id'> & { id?: string }
 const initialDraft: PasswordDraft = { website: '', username: '', password: '', category: 'Personal' }
 
 function generatePassword(length: number, options: { upper: boolean; lower: boolean; numbers: boolean; symbols: boolean }) {
@@ -49,14 +49,14 @@ export default function PasswordsPage() {
     setLoading(true)
     setError(null)
     try { setEntries(await listPasswords()) } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not load demo password entries.')
+      setError(caught instanceof Error ? caught.message : 'Could not load password entries.')
     } finally { setLoading(false) }
   }
 
   useEffect(() => {
     let active = true
     void listPasswords().then((items) => { if (active) setEntries(items) }).catch((caught: unknown) => {
-      if (active) setError(caught instanceof Error ? caught.message : 'Could not load demo password entries.')
+      if (active) setError(caught instanceof Error ? caught.message : 'Could not load password entries.')
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
@@ -106,7 +106,7 @@ export default function PasswordsPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="text-xl font-semibold text-vault-text">{t('passwords')}</h2><p className="mt-1 text-sm text-vault-secondary">{t('demoNotice')}</p></div>
+        <div><h2 className="text-xl font-semibold text-vault-text">{t('passwords')}</h2><p className="mt-1 text-sm text-vault-secondary">{t('passwordsHint')}</p></div>
         <button type="button" onClick={() => { setDraft(initialDraft); setDialog(true) }} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-primary px-4 text-sm font-medium text-white"><Plus className="size-4" />{t('addPassword')}</button>
       </div>
 
@@ -151,8 +151,8 @@ export default function PasswordsPage() {
           <label className={labelClass}>{t('website')}<input required type="text" value={draft.website} onChange={(event) => setDraft({ ...draft, website: event.target.value })} className={fieldClass} placeholder="example.com" /></label>
           <label className={labelClass}>{t('username')}<input required value={draft.username} onChange={(event) => setDraft({ ...draft, username: event.target.value })} className={fieldClass} /></label>
           <label className={labelClass}>{t('password')}<input required type="password" autoComplete="new-password" value={draft.password} onChange={(event) => setDraft({ ...draft, password: event.target.value })} className={fieldClass} /></label>
-          <label className={labelClass}>{t('category')}<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })} className={fieldClass}><option value="Personal">{t('categoryPersonal')}</option><option value="Work">{t('categoryWork')}</option><option value="Finance">{t('categoryFinance')}</option><option value="Other">{t('categoryOther')}</option></select></label>
-          <p className="text-xs leading-5 text-vault-warning">{t('demoNotice')} {t('generatorMemory')}</p>
+          <label className={labelClass}>{t('category')}<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value as PasswordDraft['category'] })} className={fieldClass}><option value="Personal">{t('categoryPersonal')}</option><option value="Work">{t('categoryWork')}</option><option value="Finance">{t('categoryFinance')}</option><option value="Other">{t('categoryOther')}</option></select></label>
+          <p className="text-xs leading-5 text-vault-secondary">{t('passwordEncryptedHint')}</p>
           <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(false)} className="h-9 rounded-md border border-vault-border px-3 text-sm">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-primary px-4 text-sm text-white">{t('save')}</button></div>
         </form>
       </Modal>}

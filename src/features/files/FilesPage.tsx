@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { toast } from 'sonner'
 import { useLanguage } from '../../hooks/useLanguage'
 import { Modal } from '../../components/ui/Modal'
-import { createFolder, deleteFile, getStoredBlob, listFiles, renameFile, toggleStar, uploadFile, type VaultFile } from '../../services/mock/files.service'
+import { createFolder, deleteFile, downloadFile, listFiles, readFileBlob, renameFile, toggleStar, uploadFile, type VaultFile } from '../../services/vault/files'
+import { refreshQuota } from '../../services/vault/settings'
 
 type Dialog = { mode: 'create' } | { mode: 'rename'; file: VaultFile } | null
 type Filter = 'all' | 'starred' | 'folders'
@@ -61,7 +62,7 @@ export default function FilesPage() {
     let active = true
     let objectUrl: string | null = null
     if (preview && !preview.isFolder) {
-      void getStoredBlob(preview.id).then(async (blob) => {
+      void readFileBlob(preview).then(async (blob) => {
         if (!active || !blob) return
         if (blob.type.startsWith('text/')) setPreviewText(await blob.text())
         else objectUrl = URL.createObjectURL(blob)
@@ -108,6 +109,7 @@ export default function FilesPage() {
       for (const file of Array.from(fileList)) await uploadFile(file, folderId)
       toast.success(t('created'))
       await load(false)
+      void refreshQuota()
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : 'Upload failed.')
     }
@@ -123,7 +125,7 @@ export default function FilesPage() {
         await createFolder(value, folderId)
         toast.success(t('created'))
       } else if (dialog?.mode === 'rename') {
-        await renameFile(dialog.file.id, value)
+        await renameFile(dialog.file, value)
         toast.success(t('updated'))
       }
       setDialog(null)
@@ -135,27 +137,17 @@ export default function FilesPage() {
   }
 
   async function toggleStarred(file: VaultFile) {
-    try { await toggleStar(file.id); await load(false) } catch (caught) { toast.error(caught instanceof Error ? caught.message : 'Could not update item.') }
+    try { await toggleStar(file); await load(false) } catch (caught) { toast.error(caught instanceof Error ? caught.message : 'Could not update item.') }
   }
 
   async function remove(file: VaultFile) {
     if (!window.confirm(t('confirmDelete'))) return
-    try { await deleteFile(file.id); toast.success(t('deleted')); await load(false) } catch (caught) { toast.error(caught instanceof Error ? caught.message : 'Could not delete item.') }
+    try { await deleteFile(file); toast.success(t('deleted')); await load(false); void refreshQuota() } catch (caught) { toast.error(caught instanceof Error ? caught.message : 'Could not delete item.') }
   }
 
   async function download(file: VaultFile) {
     try {
-      const blob = await getStoredBlob(file.id)
-      if (!blob) {
-        toast.error(t('noPreview'))
-        return
-      }
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = file.name
-      link.click()
-      URL.revokeObjectURL(url)
+      await downloadFile(file)
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : 'Could not download file.')
     }
@@ -181,7 +173,7 @@ export default function FilesPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold text-vault-text">{t('files')}</h2>
-          <p className="mt-1 text-sm text-vault-secondary">{files.length} {t('totalItems')} · {t('demoOnly')}</p>
+          <p className="mt-1 text-sm text-vault-secondary">{files.length} {t('totalItems')} · {t('encryptedBadge')}</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => { setName(''); setDialog({ mode: 'create' }) }} className="inline-flex h-10 items-center gap-2 rounded-md border border-vault-border bg-white px-3 text-sm font-medium text-vault-text hover:bg-vault-bg"><FolderPlus className="size-4" /> <span className="hidden sm:inline">{t('createFolder')}</span></button>
@@ -221,7 +213,7 @@ export default function FilesPage() {
         {loading ? <div className="p-10 text-center text-sm text-vault-secondary">{t('loading')}</div> : error ? (
           <div className="p-8 text-center text-sm text-vault-danger">{error}<button type="button" onClick={() => void load()} className="ml-2 underline">{t('retry')}</button></div>
         ) : visible.length === 0 ? (
-          <div className="p-10 text-center"><div className="mx-auto grid size-11 place-items-center rounded-full bg-vault-bg text-vault-secondary"><Folder className="size-5" /></div><p className="mt-3 text-sm font-medium text-vault-text">{query ? t('noResults') : t('noFiles')}</p><p className="mt-1 text-xs text-vault-secondary">{t('demoNotice')}</p></div>
+          <div className="p-10 text-center"><div className="mx-auto grid size-11 place-items-center rounded-full bg-vault-bg text-vault-secondary"><Folder className="size-5" /></div><p className="mt-3 text-sm font-medium text-vault-text">{query ? t('noResults') : t('noFiles')}</p><p className="mt-1 text-xs text-vault-secondary">{t('filesEmptyHint')}</p></div>
         ) : layout === 'list' ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">

@@ -4,7 +4,8 @@ import QrScanner from 'qr-scanner'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { useLanguage } from '../../hooks/useLanguage'
-import { addQrHistory, clearQrHistory, listQrHistory, type QrHistoryItem } from '../../services/mock/qr.service'
+import { addQrHistory, clearQrHistory, listQrHistory } from '../../services/vault/qr'
+import type { QrHistoryItem } from '../../services/vault/types'
 
 type QrKind = 'url' | 'text' | 'wifi' | 'email' | 'phone' | 'contact'
 type Tab = 'generate' | 'scan' | 'history'
@@ -17,7 +18,7 @@ export default function QrPage() {
   const [color, setColor] = useState('#172033')
   const [qrDataUrl, setQrDataUrl] = useState('')
   const [qrError, setQrError] = useState<string | null>(null)
-  const [history, setHistory] = useState<QrHistoryItem[]>(() => listQrHistory())
+  const [history, setHistory] = useState<QrHistoryItem[]>([])
   const [scannerActive, setScannerActive] = useState(false)
   const [scannerError, setScannerError] = useState<string | null>(null)
   const [scanResult, setScanResult] = useState('')
@@ -52,6 +53,20 @@ export default function QrPage() {
 
   useEffect(() => () => scannerRef.current?.destroy(), [])
 
+  useEffect(() => {
+    let active = true
+    void listQrHistory().then((items) => { if (active) setHistory(items) }).catch(() => {
+      if (active) toast.error('Could not load your QR history.')
+    })
+    return () => { active = false }
+  }, [])
+
+  function recordHistory(value: string, kind: QrHistoryItem['kind']) {
+    void addQrHistory(value, kind)
+      .then((items) => setHistory(items))
+      .catch((caught: unknown) => toast.error(caught instanceof Error ? caught.message : 'Could not save to history.'))
+  }
+
   function update(key: string, value: string) {
     setFields((current) => ({ ...current, [key]: value }))
   }
@@ -64,7 +79,7 @@ export default function QrPage() {
   function onGenerate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!payload || !qrDataUrl) return
-    setHistory(addQrHistory(payload, 'generated'))
+    recordHistory(payload, 'generated')
     toast.success(t('created'))
   }
 
@@ -101,7 +116,7 @@ export default function QrPage() {
     }
     const scanner = new QrScanner(videoRef.current, (result) => {
       setScanResult(result.data)
-      setHistory(addQrHistory(result.data, 'scanned'))
+      recordHistory(result.data, 'scanned')
       scanner.stop()
       setScannerActive(false)
       toast.success(t('scanComplete'))
@@ -137,7 +152,7 @@ export default function QrPage() {
         returnDetailedScanResult: true,
       })
       setScanResult(result.data)
-      setHistory(addQrHistory(result.data, 'scanned'))
+      recordHistory(result.data, 'scanned')
       toast.success(t('scanComplete'))
     } catch {
       setScannerError(t('noQrFound'))
@@ -166,7 +181,7 @@ export default function QrPage() {
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-semibold text-vault-text">{t('qr')}</h2>
-        <p className="mt-1 text-sm text-vault-secondary">{t('demoNotice')}</p>
+        <p className="mt-1 text-sm text-vault-secondary">{t('qrHint')}</p>
       </div>
       <div className="flex gap-1 border-b border-vault-border">
         {(['generate', 'scan', 'history'] as const).map((item) => {
@@ -233,12 +248,12 @@ export default function QrPage() {
         <section className="rounded-lg border border-vault-border bg-white p-5">
           <h3 className="text-sm font-semibold text-vault-text">{t('scanResult')}</h3>
           {scanResult ? <><div className="mt-4 break-all rounded-md bg-vault-bg p-3 text-sm text-vault-text">{scanResult}</div><button type="button" onClick={() => void copyValue(scanResult)} className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-vault-border px-3 text-sm"><Clipboard className="size-4" />{t('copy')}</button></> : <p className="mt-3 text-sm text-vault-secondary">{t('scanHint')}</p>}
-          <p className="mt-5 text-xs leading-5 text-vault-secondary">{t('demoNotice')}</p>
+          <p className="mt-5 text-xs leading-5 text-vault-secondary">{t('qrHistoryHint')}</p>
         </section>
       </div>}
 
       {tab === 'history' && <section className="overflow-hidden rounded-lg border border-vault-border bg-white">
-        <div className="flex items-center justify-between border-b border-vault-border px-5 py-4"><h3 className="text-sm font-semibold text-vault-text">{t('history')}</h3><button type="button" disabled={!history.length} onClick={() => { clearQrHistory(); setHistory([]) }} className="inline-flex items-center gap-2 text-xs text-vault-secondary hover:text-vault-danger disabled:opacity-40"><Trash2 className="size-3.5" />{t('clearHistory')}</button></div>
+        <div className="flex items-center justify-between border-b border-vault-border px-5 py-4"><h3 className="text-sm font-semibold text-vault-text">{t('history')}</h3><button type="button" disabled={!history.length} onClick={() => { void clearQrHistory().then(() => setHistory([])).catch((caught: unknown) => toast.error(caught instanceof Error ? caught.message : 'Could not clear history.')) }} className="inline-flex items-center gap-2 text-xs text-vault-secondary hover:text-vault-danger disabled:opacity-40"><Trash2 className="size-3.5" />{t('clearHistory')}</button></div>
         {history.length ? <div className="divide-y divide-vault-border">{history.map((item) => <div key={item.id} className="flex items-center gap-3 px-5 py-3"><span className="grid size-8 shrink-0 place-items-center rounded-md bg-vault-bg text-vault-secondary"><QrCode className="size-4" /></span><span className="min-w-0 flex-1 truncate text-sm text-vault-text">{item.value}</span><span className="hidden text-xs text-vault-secondary sm:block">{t(item.kind === 'generated' ? 'generatedHistory' : 'scannedHistory')} · {new Date(item.createdAt).toLocaleString(language === 'zh' ? 'zh-CN' : language === 'vi' ? 'vi-VN' : 'en-US')}</span><button type="button" aria-label={t('copy')} onClick={() => void copyValue(item.value)} className="rounded p-2 text-vault-secondary hover:bg-vault-bg"><Clipboard className="size-4" /></button></div>)}</div> : <p className="p-8 text-center text-sm text-vault-secondary">{t('noResults')}</p>}
       </section>}
     </div>

@@ -2,17 +2,18 @@ import { ArrowRight, Clock3, FileText, FolderPlus, KeyRound, QrCode, Upload, typ
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../../hooks/useLanguage'
-import { listFiles, type VaultFile } from '../../services/mock/files.service'
-import { getSettings } from '../../services/mock/settings.service'
+import { listFiles, type VaultFile } from '../../services/vault/files'
+import { refreshQuota } from '../../services/vault/settings'
 import { VaultMascot } from '../../components/shared/VaultMascot'
+import { useVaultSession } from '../../hooks/useSession'
 
-const STORAGE_LIMIT = 100 * 1024 * 1024
 const formatSize = (size: number) => size < 1024 * 1024 ? `${(size / 1024).toFixed(0)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`
 
 export default function OverviewPage() {
   const { t, language } = useLanguage()
+  const session = useVaultSession()
   const [files, setFiles] = useState<VaultFile[]>([])
-  const [displayName, setDisplayName] = useState('Alex Morgan')
+  const displayName = session.user?.displayName ?? ''
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -30,6 +31,8 @@ export default function OverviewPage() {
 
   useEffect(() => {
     let active = true
+    // The quota is refreshed in the background so the storage bar always matches the server.
+    void refreshQuota()
     void listFiles().then((items) => {
       if (active) setFiles(items)
     }).catch((caught: unknown) => {
@@ -37,17 +40,15 @@ export default function OverviewPage() {
     }).finally(() => {
       if (active) setLoading(false)
     })
-    void Promise.resolve().then(() => {
-      const settings = getSettings()
-      if (active) setDisplayName(settings.displayName)
-    }).catch((caught: unknown) => {
-      if (active) setError(caught instanceof Error ? caught.message : 'Could not load user settings.')
-    })
     return () => { active = false }
   }, [])
 
-  const used = files.filter((file) => !file.isFolder).reduce((total, file) => total + file.size, 0)
-  const percent = Math.min(100, (used / STORAGE_LIMIT) * 100)
+  const quota = session.quota
+  const storageLimit = quota?.storageLimitBytes ?? 0
+  const encryptedBytes = files.filter((file) => !file.isFolder).reduce((total, file) => total + file.size, 0)
+  const used = quota?.storageUsedBytes ?? encryptedBytes
+  const percent = storageLimit > 0 ? Math.min(100, (used / storageLimit) * 100) : 0
+  const planName = quota?.planName ?? t('freePlan')
   const recent = files.filter((file) => !file.isFolder).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4)
   const actions: { label: string; to: string; icon: LucideIcon }[] = [
     { label: t('uploadFile'), to: '/app/files', icon: Upload },
@@ -71,17 +72,17 @@ export default function OverviewPage() {
           <div>
             <p className="text-sm font-medium text-vault-text">{t('storage')}</p>
             <p className="mt-2 text-2xl font-semibold text-vault-text">
-              {loading ? '—' : formatSize(used)} <span className="text-sm font-normal text-vault-secondary">{t('of')} 100 MB</span>
+              {loading ? '—' : formatSize(used)} <span className="text-sm font-normal text-vault-secondary">{t('of')} {storageLimit > 0 ? formatSize(storageLimit) : '—'}</span>
             </p>
-            <p className="mt-1 text-sm text-vault-secondary">{t('freePlan')} · {loading ? '—' : formatSize(STORAGE_LIMIT - used)} {t('storageRemaining')}</p>
+            <p className="mt-1 text-sm text-vault-secondary">{planName} · {loading ? '—' : formatSize(Math.max(0, storageLimit - used))} {t('storageRemaining')}</p>
           </div>
-          <span className="rounded-md bg-vault-bg px-2.5 py-1 text-xs font-medium text-vault-secondary">100 MB</span>
+          <span className="rounded-md bg-vault-bg px-2.5 py-1 text-xs font-medium text-vault-secondary">{storageLimit > 0 ? formatSize(storageLimit) : '—'}</span>
         </div>
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-vault-bg" role="progressbar" aria-label={t('storage')} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full rounded-full bg-vault-primary transition-[width]" style={{ width: `${percent}%` }} />
         </div>
         <div className="mt-2 flex justify-between text-xs text-vault-secondary">
-          <span>{loading ? '—' : `${percent.toFixed(1)}% ${t('used')}`}</span><span>{t('freePlan')}</span>
+          <span>{loading ? '—' : `${percent.toFixed(1)}% ${t('used')}`}</span><span>{planName}</span>
         </div>
       </section>
 
@@ -138,7 +139,6 @@ export default function OverviewPage() {
           </div>
         </section>
       </div>
-      <p className="text-xs text-vault-secondary">{t('demoNotice')}</p>
     </div>
   )
 }

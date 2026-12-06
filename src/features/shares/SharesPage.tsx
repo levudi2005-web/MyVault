@@ -3,8 +3,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { Modal } from '../../components/ui/Modal'
 import { useLanguage } from '../../hooks/useLanguage'
-import { listFiles, type VaultFile } from '../../services/mock/files.service'
-import { createShare, listShares, revokeShare, updateShare, type ShareEntry } from '../../services/mock/shares.service'
+import { listFiles, type VaultFile } from '../../services/vault/files'
+import { createShare, listShares, revokeShare, updateShare } from '../../services/vault/shares'
+import type { ShareEntry } from '../../services/vault/types'
 
 type Dialog = { mode: 'create' } | { mode: 'edit'; share: ShareEntry } | null
 const dateInputValue = (date: string) => new Date(date).toISOString().slice(0, 10)
@@ -19,8 +20,8 @@ export default function SharesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [fileName, setFileName] = useState('')
-  const [permission, setPermission] = useState<ShareEntry['permission']>('read')
+  const [fileId, setFileId] = useState('')
+  const [permission, setPermission] = useState<ShareEntry['permission']>('view')
   const [expiresAt, setExpiresAt] = useState(defaultExpiration)
 
   useEffect(() => {
@@ -28,8 +29,9 @@ export default function SharesPage() {
     void Promise.all([listShares(), listFiles()]).then(([shareItems, fileItems]) => {
       if (active) {
         setShares(shareItems)
-        setFiles(fileItems.filter((file) => !file.isFolder))
-        setFileName(fileItems.find((file) => !file.isFolder)?.name ?? '')
+        const shareable = fileItems.filter((file) => !file.isFolder)
+        setFiles(shareable)
+        setFileId(shareable[0]?.id ?? '')
       }
     }).catch((caught: unknown) => {
       if (active) setError(caught instanceof Error ? caught.message : 'Could not load shares.')
@@ -38,28 +40,35 @@ export default function SharesPage() {
   }, [])
 
   function openCreate() {
-    setPermission('read')
+    setPermission('view')
     setExpiresAt(defaultExpiration)
     setDialog({ mode: 'create' })
   }
 
   function openEdit(share: ShareEntry) {
     setPermission(share.permission)
-    setExpiresAt(dateInputValue(share.expiresAt))
+    setExpiresAt(share.expiresAt ? dateInputValue(share.expiresAt) : defaultExpiration)
     setDialog({ mode: 'edit', share })
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!expiresAt) return
-    if (dialog?.mode === 'create') {
-      setShares(createShare(fileName, permission, Math.max(1, Math.ceil((new Date(`${expiresAt}T23:59:59`).getTime() - Date.now()) / 86400000))))
-      toast.success(t('shareCreated'))
-    } else if (dialog?.mode === 'edit') {
-      setShares(updateShare(dialog.share.id, permission, new Date(`${expiresAt}T23:59:59`).toISOString()))
-      toast.success(t('shareUpdated'))
+    try {
+      const expiresAtIso = new Date(`${expiresAt}T23:59:59`).toISOString()
+      if (dialog?.mode === 'create') {
+        const file = files.find((item) => item.id === fileId)
+        if (!file) return
+        setShares(await createShare(file.id, file.name, permission, expiresAtIso))
+        toast.success(t('shareCreated'))
+      } else if (dialog?.mode === 'edit') {
+        setShares(await updateShare(dialog.share.id, permission, expiresAtIso))
+        toast.success(t('shareUpdated'))
+      }
+      setDialog(null)
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : 'Could not save this share.')
     }
-    setDialog(null)
   }
 
   async function copy(link: string) {
@@ -68,10 +77,14 @@ export default function SharesPage() {
     }
   }
 
-  function revoke(share: ShareEntry) {
+  async function revoke(share: ShareEntry) {
     if (!window.confirm(t('confirmRevoke'))) return
-    setShares(revokeShare(share.id))
-    toast.success(t('shareRevoked'))
+    try {
+      setShares(await revokeShare(share.id))
+      toast.success(t('shareRevoked'))
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : 'Could not revoke this share.')
+    }
   }
 
   const label = 'block text-sm font-medium text-vault-text'
@@ -80,7 +93,7 @@ export default function SharesPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="text-xl font-semibold text-vault-text">{t('shares')}</h2><p className="mt-1 text-sm text-vault-secondary">{t('demoNotice')}</p></div>
+        <div><h2 className="text-xl font-semibold text-vault-text">{t('shares')}</h2><p className="mt-1 text-sm text-vault-secondary">{t('sharesHint')}</p></div>
         <button type="button" onClick={openCreate} disabled={!files.length} className="inline-flex h-10 items-center gap-2 rounded-md bg-vault-primary px-4 text-sm font-medium text-white disabled:opacity-50"><Plus className="size-4" />{t('addShare')}</button>
       </div>
       <section className="overflow-hidden rounded-lg border border-vault-border bg-white">
@@ -90,10 +103,10 @@ export default function SharesPage() {
             {shares.map((share) => (
               <article key={share.id} className="grid gap-3 px-5 py-4 lg:grid-cols-[1.15fr_1.3fr_0.8fr_0.8fr_auto] lg:items-center">
                 <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-md bg-vault-bg text-vault-secondary"><Link2 className="size-4" /></span><div><p className="text-sm font-medium text-vault-text">{share.fileName}</p><p className={`mt-0.5 text-xs ${share.revoked ? 'text-vault-danger' : 'text-vault-success'}`}>{t(share.revoked ? 'revoked' : 'active')}</p></div></div>
-                <div className="flex min-w-0 items-center gap-2"><span className="truncate text-xs text-vault-secondary">{share.link}</span>{!share.revoked && <button type="button" title={t('copyLink')} onClick={() => void copy(share.link)} className="rounded p-1.5 text-vault-secondary hover:bg-vault-bg"><Clipboard className="size-4" /></button>}</div>
-                <div><p className="text-[11px] text-vault-secondary">{t('expires')}</p><p className="text-sm text-vault-text">{new Date(share.expiresAt).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'vi' ? 'vi-VN' : 'en-US')}</p></div>
-                <div><p className="text-[11px] text-vault-secondary">{t('permission')}</p><p className="text-sm text-vault-text">{t(share.permission === 'read' ? 'readOnly' : 'editAccess')}</p></div>
-                {!share.revoked && <div className="flex gap-1 lg:justify-end"><button type="button" title={t('edit')} onClick={() => openEdit(share)} className="rounded-md p-2 text-vault-secondary hover:bg-vault-bg"><Settings2 className="size-4" /></button><button type="button" title={t('remove')} onClick={() => revoke(share)} className="rounded-md p-2 text-vault-secondary hover:bg-red-50 hover:text-vault-danger"><ShieldOff className="size-4" /></button></div>}
+                <div className="flex min-w-0 items-center gap-2"><span className="truncate text-xs text-vault-secondary">{share.link || t('linkUnavailable')}</span>{!share.revoked && share.link && <button type="button" title={t('copyLink')} onClick={() => void copy(share.link)} className="rounded p-1.5 text-vault-secondary hover:bg-vault-bg"><Clipboard className="size-4" /></button>}</div>
+                <div><p className="text-[11px] text-vault-secondary">{t('expires')}</p><p className="text-sm text-vault-text">{share.expiresAt ? new Date(share.expiresAt).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'vi' ? 'vi-VN' : 'en-US') : t('never')}</p></div>
+                <div><p className="text-[11px] text-vault-secondary">{t('permission')}</p><p className="text-sm text-vault-text">{t(share.permission === 'view' ? 'readOnly' : 'downloadAccess')}</p></div>
+                {!share.revoked && <div className="flex gap-1 lg:justify-end"><button type="button" title={t('edit')} onClick={() => openEdit(share)} className="rounded-md p-2 text-vault-secondary hover:bg-vault-bg"><Settings2 className="size-4" /></button><button type="button" title={t('remove')} onClick={() => void revoke(share)} className="rounded-md p-2 text-vault-secondary hover:bg-red-50 hover:text-vault-danger"><ShieldOff className="size-4" /></button></div>}
               </article>
             ))}
           </div>
@@ -102,10 +115,10 @@ export default function SharesPage() {
 
       {dialog && <Modal title={t(dialog.mode === 'create' ? 'addShare' : 'edit')} onClose={() => setDialog(null)}>
         <form onSubmit={submit} className="space-y-4">
-          {dialog.mode === 'create' && <label className={label}>{t('fileSelection')}<select required value={fileName} onChange={(event) => setFileName(event.target.value)} className={input}>{files.map((file) => <option key={file.id} value={file.name}>{file.name}</option>)}</select></label>}
-          <label className={label}>{t('permission')}<select value={permission} onChange={(event) => setPermission(event.target.value as ShareEntry['permission'])} className={input}><option value="read">{t('readOnly')}</option><option value="edit">{t('editAccess')}</option></select></label>
+          {dialog.mode === 'create' && <label className={label}>{t('fileSelection')}<select required value={fileId} onChange={(event) => setFileId(event.target.value)} className={input}>{files.map((file) => <option key={file.id} value={file.id}>{file.name}</option>)}</select></label>}
+          <label className={label}>{t('permission')}<select value={permission} onChange={(event) => setPermission(event.target.value as ShareEntry['permission'])} className={input}><option value="view">{t('readOnly')}</option><option value="download">{t('downloadAccess')}</option></select></label>
           <label className={label}>{t('expires')}<input required type="date" min={todayValue} value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className={input} /></label>
-          <p className="text-xs leading-5 text-vault-secondary">{t('demoNotice')} No public endpoint is created.</p>
+          <p className="text-xs leading-5 text-vault-secondary">{t('shareKeyHint')}</p>
           <div className="flex justify-end gap-2"><button type="button" onClick={() => setDialog(null)} className="h-9 rounded-md border border-vault-border px-3 text-sm">{t('cancel')}</button><button type="submit" className="h-9 rounded-md bg-vault-primary px-4 text-sm text-white">{t('save')}</button></div>
         </form>
       </Modal>}
