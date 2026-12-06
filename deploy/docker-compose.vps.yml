@@ -1,0 +1,39 @@
+# MyVault on the shared VPS.
+#
+# The VPS already runs other projects behind nginx (ports 80/443), so this stack
+# does NOT start the Caddy container. Instead:
+#   * nginx terminates TLS for usad.duckdns.org (see deploy/nginx/*.conf)
+#   * nginx serves the built SPA from /var/www/myvault
+#   * nginx proxies /api/* and /health to this container on 127.0.0.1:8788
+#
+# Usage (on the VPS):
+#   cd /srv/myvault
+#   docker compose --env-file .env -f deploy/docker-compose.vps.yml up -d --build
+#
+# `--env-file .env` reads /srv/myvault/.env (TOKEN_PEPPER) while the build
+# context still resolves relative to this file (context: ..  ->  /srv/myvault).
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    image: myvault-api:latest
+    container_name: myvault-api
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      APP_ORIGIN: ${APP_ORIGIN:-https://usad.duckdns.org}
+      SHARE_LINK_BASE: ${SHARE_LINK_BASE:-https://usad.duckdns.org}
+      TOKEN_PEPPER: ${TOKEN_PEPPER:?set TOKEN_PEPPER in /srv/myvault/.env (>=16 random chars)}
+      ARGON2_MEMORY_KIB: "19456"
+      ARGON2_ITERATIONS: "3"
+      DATA_DIR: /data
+      PORT: "8787"
+    volumes:
+      - myvault-data:/data
+    ports:
+      # Loopback only: nginx is the public entry point.
+      - "127.0.0.1:8788:8787"
+
+volumes:
+  myvault-data:

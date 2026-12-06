@@ -1,0 +1,23 @@
+# Caddy reverse proxy + static host for MyVault.
+# Automatic HTTPS (Let's Encrypt) is issued for the site address below.
+# Requires: DNS A record -> this host, and router ports 80 + 443 forwarded
+# to this machine (Caddy needs :80 for the ACME HTTP challenge and :443 to serve).
+# Override the hostname with SITE_ADDRESS, e.g. `SITE_ADDRESS=localhost docker compose up -d`
+# for local end-to-end checks (Caddy then uses its own internal CA).
+{$SITE_ADDRESS:usad.duckdns.org} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy api:8787
+	}
+	handle /health {
+		reverse_proxy api:8787
+	}
+
+	# Single-page app: serve built assets, fall back to index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

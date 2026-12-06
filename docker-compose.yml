@@ -1,0 +1,59 @@
+# MyVault — self-hosted stack (no Cloudflare).
+#   api : Hono backend on Node, SQLite + filesystem storage (replaces Worker/D1/R2)
+#   web : Caddy serving the built SPA + TLS for usad.duckdns.org, proxies /api
+#
+# Usage:
+#   cp .env.example .env   # set TOKEN_PEPPER
+#   docker compose up -d --build
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      # Public origin must match SITE_ADDRESS used by the web container.
+      APP_ORIGIN: ${APP_ORIGIN:-https://usad.duckdns.org}
+      SHARE_LINK_BASE: ${SHARE_LINK_BASE:-https://usad.duckdns.org}
+      TOKEN_PEPPER: ${TOKEN_PEPPER:?set TOKEN_PEPPER in .env (>=16 random chars)}
+      ARGON2_MEMORY_KIB: "19456"
+      ARGON2_ITERATIONS: "3"
+      DATA_DIR: /data
+      PORT: "8787"
+    volumes:
+      - myvault-data:/data
+    expose:
+      - "8787"
+    networks:
+      - myvault
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      # Public hostname Caddy obtains a Let's Encrypt certificate for.
+      # Must match a DNS record that points at this host.
+      SITE_ADDRESS: ${SITE_ADDRESS:-usad.duckdns.org}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - myvault
+
+networks:
+  myvault:
+
+volumes:
+  # SQLite database + uploaded blobs (survives container rebuilds).
+  myvault-data:
+  # Caddy TLS certificates and state.
+  caddy-data:
+  caddy-config:
