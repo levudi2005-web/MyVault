@@ -1,76 +1,176 @@
 # MyVault
 
-A lightweight, responsive React SPA for a personal digital vault. The UI includes a dashboard, local file manager, QR generation/scanning, demo password vault, simulated authenticator, share management, and settings in English, Vietnamese, and Chinese.
+Self-hosted, end-to-end encrypted personal vault: a React SPA (React 19 + Vite + Tailwind) talking to
+a Hono API backed by SQLite. Files, vault items, QR history and share links are encrypted in the
+browser with WebCrypto (`MV1` envelope format) — every route only ever sees ciphertext plus wrapped
+keys.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/` | SPA: pages, layout, `src/services/vault/*` (typed API clients + WebCrypto helpers) |
+| `worker/` | Hono API shared by both runtimes: `worker/app.ts` routes, `worker/modules/*` handlers |
+| `server/` | Node adapter: `node:sqlite` + filesystem blobs + `server/bootstrap.ts` |
+| `database/` | `schema.sql`, `reference.sql` (roles, permissions, plans, settings), `seed.sql` (demo data only) |
+| `deploy/` | `Dockerfile.api`, `Dockerfile.web` (Caddy), `Caddyfile` |
+| `docs/` | API contract, threat model, E2EE design, readiness reports |
+
+The same `worker/` app runs in two places: Cloudflare Workers (D1 + R2) through `wrangler.jsonc`, or
+the Node server (`server/main.ts`) used by the Docker image. `server/bootstrap.ts` creates the
+database from `database/schema.sql` when it is empty and re-applies `database/reference.sql` on every
+boot, so a fresh volume always has the roles, permissions and plans registration depends on.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev
+npm run dev        # SPA on http://localhost:5173 (proxies /api to the API)
+npm run dev:api    # wrangler dev on the local D1/R2 emulation
 ```
+
+To run the Node API instead of wrangler:
+
+```bash
+npm run build:server
+DATA_DIR=./data PORT=8787 TOKEN_PEPPER=local-dev-pepper-min-16-chars npm run start:server
+```
+
+Point the SPA at it with `VITE_API_BASE_URL=http://127.0.0.1:8787` in `.env.local` when you are not
+using the Vite proxy.
 
 ## Validation
 
 ```bash
-npm run lint
-npm test          # all Vitest suites (frontend + Worker API)
-npm run test:api  # Worker API integration suite only
-npm run build:api # typecheck the Worker (tsc -p worker/tsconfig.json)
-npm run build
+npm run lint       # oxlint
+npm test           # every Vitest suite (SPA + Worker API integration)
+npm run test:api   # Worker API integration suite only
+npm run build:api  # typecheck the Worker (tsc -p worker/tsconfig.json)
+npm run build      # tsc -b + vite build
 ```
 
-## Worker API
-
-The `worker/` folder contains a Hono API on Cloudflare Workers with D1 (SQLite) storage, R2 for
-ciphertext and Argon2id-hashed credentials. The API only ever stores ciphertext envelopes plus
-wrapped keys — no route decrypts a payload. Client-side encryption is not implemented in the
-current single-page app yet; see `docs/SECURITY_AUDIT.md` (finding O-01).
-
-```bash
-cp .dev.vars.example .dev.vars   # local ENVIRONMENT/pepper overrides (gitignored)
-npm run dev:api           # wrangler dev on the local D1/R2 emulation
-npm run db:reset:local    # apply database/schema.sql + database/seed.sql locally
-npm run test:api          # end-to-end tests using node:sqlite + an in-memory R2 shim
-```
-
-`worker/__tests__/api.integration.test.ts` boots the real Hono app against `database/schema.sql`
-and `database/seed.sql` (run it from the repository root). `wrangler.jsonc` ships production-safe
-defaults on purpose (`ENVIRONMENT=production`, no pepper in `vars`); local development reads
+`worker/__tests__/api.integration.test.ts` boots the real Hono app against `database/schema.sql` and
+`database/seed.sql` with `node:sqlite` and an in-memory R2 shim. `wrangler.jsonc` ships
+production-safe defaults (`ENVIRONMENT=production`, no pepper in `vars`); local development reads
 `.dev.vars` instead. Provision the real secret with `wrangler secret put TOKEN_PEPPER` — the Worker
 refuses to hash session/share tokens with a public or missing pepper outside development/test.
 
-## Security and readiness docs
+`database/seed.sql` is a fixture for local/dev databases only (it contains published test accounts and
+must never be applied to a public deployment). The VPS bootstrap applies `database/schema.sql` only.
 
-- `docs/SECURITY_AUDIT.md` — findings with severity, evidence and residual risk
-- `docs/SECURITY_FIXES.md` — what changed in this hardening pass and how it was verified
-- `docs/PRODUCTION_READINESS.md` — go/no-go checklist and open product decisions
-- `docs/DATABASE_PORTABILITY.md` — D1/SQLite coupling and a PostgreSQL migration outline
-- `docs/E2EE_ARCHITECTURE.md` — end-to-end encryption design (`MV1`): key hierarchy, record formats, sharing
-- `docs/THREAT_MODEL.md` — adversaries, compromise scenarios and the residual risk register
-- `docs/KEY_LIFECYCLE.md` — registration, unlock, password change, recovery, rotation, deletion
-- `docs/E2EE_IMPLEMENTATION_PLAN.md` — phased build plan with tests and exit criteria
+### Verify a live deployment
 
-These four documents are a **design proposal**: nothing in them is implemented yet, and the SPA still
-produces no ciphertext.
+`scripts/verify-live.mjs` drives the public API the same way the browser does — PBKDF2 credentials,
+AES-GCM envelopes, HKDF file keys and the share-link fragment — against a real deployment:
+
+```bash
+node scripts/verify-live.mjs https://usad.duckdns.org
+```
+
+It registers a throw-away account and asserts register → folder → encrypted upload/download →
+password entry → TOTP secret → QR history → public share (metadata + download + decrypt) → quota →
+master-password rotation (old password rejected, data still readable) → recovery with the recovery
+code → share revoke (410) → file delete with quota release. It prints PASS per step and exits non-zero
+on the first failure.
+
+## Deploy with Docker
+
+```bash
+cp .env.example .env          # set TOKEN_PEPPER (>= 16 random chars) first
+docker compose up -d --build  # api (Node + SQLite) + web (Caddy + TLS)
+```
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `TOKEN_PEPPER` | — (required) | >= 16 random chars, never reuse the dev value |
+| `SITE_ADDRESS` | `usad.duckdns.org` | Hostname Caddy requests a Let's Encrypt certificate for |
+| `APP_ORIGIN` | `https://usad.duckdns.org` | Must match `SITE_ADDRESS`; enforced CORS origin |
+| `SHARE_LINK_BASE` | `https://usad.duckdns.org` | Base URL printed for public share links |
+
+Public TLS only works when the DNS record points at this host **and** router ports 80 (ACME
+challenge) and 443 are forwarded to it. For a local end-to-end check of the same stack:
+
+```bash
+SITE_ADDRESS=localhost APP_ORIGIN=https://localhost SHARE_LINK_BASE=https://localhost \
+  docker compose up -d
+curl -k https://localhost/health   # Caddy then uses its own internal CA
+```
+
+Data lives in the `myvault-data` volume (`/data/myvault.sqlite` + `/data/blobs`), Caddy state in
+`caddy-data`. Apply `database/seed.sql` **only** to throw-away environments: it contains demo
+accounts with published passwords.
+
+## Deploy to the shared VPS
+
+`vps-usbi4z` (180.93.48.125, `usad.duckdns.org`) already serves other projects through nginx on
+ports 80/443, so MyVault does not run its own TLS terminator there:
+
+- nginx terminates TLS for `usad.duckdns.org` and serves the SPA from `/var/www/myvault`
+- nginx proxies `/api/*` and `/health` to the API container published on `127.0.0.1:8788`
+- the API container (SQLite + blobs in the `myvault-data` volume) is defined in
+  `deploy/docker-compose.vps.yml`
+
+Redeploy after a code change:
+
+```bash
+deploy/deploy-vps.sh            # builds the SPA, rsyncs, rebuilds the container, checks /health
+deploy/deploy-vps.sh root@host  # any other ssh target
+```
+
+One-time setup on the host:
+
+```bash
+mkdir -p /srv/myvault /var/www/myvault
+printf 'TOKEN_PEPPER=%s\nAPP_ORIGIN=https://usad.duckdns.org\nSHARE_LINK_BASE=https://usad.duckdns.org\n' \
+  "$(openssl rand -hex 32)" > /srv/myvault/.env && chmod 600 /srv/myvault/.env
+install -m 644 deploy/nginx/usad.duckdns.org.conf /etc/nginx/sites-available/usad.duckdns.org
+ln -sf /etc/nginx/sites-available/usad.duckdns.org /etc/nginx/sites-enabled/usad.duckdns.org
+nginx -t && systemctl reload nginx
+certbot --nginx -d usad.duckdns.org --redirect   # adds the TLS block + auto-renewal
+```
+
+The API binds to loopback only, so the public entry point stays nginx; `/api/v1/...` paths are
+forwarded unchanged (no prefix stripping) and `/health` answers on the same origin as the SPA.
 
 ## Routes
 
 - `/` — landing page
-- `/login`, `/register`, `/forgot-password` — demo authentication UI
-- `/app` — overview
-- `/app/files` — IndexedDB-backed local file manager
-- `/app/qr` — QR generator, camera scanner, and local history
-- `/app/passwords` — in-memory demo password vault and generator
-- `/app/authenticator` — simulated OTP codes
-- `/app/shares` — simulated share links
-- `/app/settings` — general, account, appearance, security, storage, and device settings
+- `/login`, `/register`, `/forgot-password` — authentication, recovery-code enrolment and reset
+- `/s/:token` — public share page: decrypts the shared file with the key in the URL fragment
+- `/app` — overview (live quota, recent items, recent activity)
+- `/app/files` — folder/file manager: content is encrypted in the browser before upload
+- `/app/qr` — QR generator, camera scanner, encrypted history
+- `/app/passwords` — encrypted password vault and generator
+- `/app/authenticator` — real TOTP codes (RFC 6238, 6 digits / 30 s) stored as encrypted vault items
+- `/app/shares` — public share links with expiry, download caps, optional password
+- `/app/settings` — profile, appearance, security (master-password rotation, recovery code, auto-lock),
+  storage and device settings
 
-## Demo and security boundaries
+Everything under `/app` is guarded by `src/components/layout/RequireVault.tsx`: it restores the
+session from `sessionStorage`, asks for the master password to unlock the vault key, locks the vault
+again after the idle timeout configured in Settings, and signs out through the API on request.
 
-- The SPA is not wired to the Worker API: there is no real authentication in the UI and app routes are openly accessible previews.
-- Uploaded file contents stay in browser IndexedDB; metadata and preferences use local storage.
-- Password entries are held in memory only. Do not enter real passwords.
-- Authenticator codes and shared links are simulations, not security controls or public links.
-- Camera access is requested only after starting QR scanning.
-- No encryption or end-to-end encryption is implemented.
-- `database/seed.sql` contains fixed demo accounts (Argon2id hashes of published passwords). Never apply it to a remote D1 database — see finding O-11 in `docs/SECURITY_AUDIT.md`. `npm run deploy` deliberately does not seed.
+## Security boundaries
+
+- The master password never leaves the browser. `PBKDF2`-derived auth and KEK values are sent to the
+  API; the vault key is wrapped with the KEK and unwrapped only in memory after unlock.
+- File contents, names, vault items and QR history are `AES-GCM` ciphertext on the server; the API
+  validates envelopes and enforces quota but cannot decrypt anything.
+- Share links carry a wrapped file key in the URL fragment, so the server sees neither the key nor
+  the plaintext when serving a public download.
+- Sessions are bearer tokens hashed with `TOKEN_PEPPER`; logout, device revoke and lockout policies
+  are enforced server-side (`max_login_attempts`, `lockout_minutes` system settings).
+- The demo accounts in `database/seed.sql` use published passwords — never ship them to production
+  (finding O-11 in `docs/SECURITY_AUDIT.md`). `npm run deploy` deliberately does not seed.
+
+## Security and readiness docs
+
+- `docs/API_CONTRACT.md` — request/response envelopes, error codes, auth flow
+- `docs/E2EE_ARCHITECTURE.md` — key hierarchy, record formats, sharing (`MV1`)
+- `docs/KEY_LIFECYCLE.md` — registration, unlock, password change, recovery, rotation, deletion
+- `docs/THREAT_MODEL.md` — adversaries, compromise scenarios and the residual risk register
+- `docs/SECURITY_AUDIT.md` — findings with severity, evidence and residual risk
+- `docs/SECURITY_FIXES.md` — what changed in each hardening pass and how it was verified
+- `docs/PRODUCTION_READINESS.md` — go/no-go checklist and open product decisions
+- `docs/DATABASE_PORTABILITY.md` — D1/SQLite coupling and a PostgreSQL migration outline
+- `docs/E2EE_IMPLEMENTATION_PLAN.md` — phased build plan with tests and exit criteria
