@@ -127,6 +127,7 @@ One-time setup on the host:
 mkdir -p /srv/myvault /var/www/myvault
 printf 'TOKEN_PEPPER=%s\nAPP_ORIGIN=https://usad.duckdns.org\nSHARE_LINK_BASE=https://usad.duckdns.org\n' \
   "$(openssl rand -hex 32)" > /srv/myvault/.env && chmod 600 /srv/myvault/.env
+install -m 644 deploy/nginx/myvault-headers.conf /etc/nginx/snippets/myvault-headers.conf
 install -m 644 deploy/nginx/usad.duckdns.org.conf /etc/nginx/sites-available/usad.duckdns.org
 ln -sf /etc/nginx/sites-available/usad.duckdns.org /etc/nginx/sites-enabled/usad.duckdns.org
 nginx -t && systemctl reload nginx
@@ -135,6 +136,8 @@ certbot --nginx -d usad.duckdns.org --redirect   # adds the TLS block + auto-ren
 
 The API binds to loopback only, so the public entry point stays nginx; `/api/v1/...` paths are
 forwarded unchanged (no prefix stripping) and `/health` answers on the same origin as the SPA.
+`deploy/nginx/myvault-headers.conf` carries the shared security headers (CSP, HSTS, `X-Frame-Options`,
+Permissions-Policy); after editing it, reinstall both files under `/etc/nginx` and reload nginx.
 
 ## Routes
 
@@ -164,6 +167,8 @@ again after the idle timeout configured in Settings, and signs out through the A
   the plaintext when serving a public download.
 - Sessions are bearer tokens hashed with `TOKEN_PEPPER`; logout, device revoke and lockout policies
   are enforced server-side (`max_login_attempts`, `lockout_minutes` system settings).
+- Responses ship `Content-Security-Policy: default-src 'self' … frame-ancestors 'none'`, HSTS,
+  `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and a camera-only Permissions-Policy.
 - The demo accounts in `database/seed.sql` use published passwords — never ship them to production
   (finding O-11 in `docs/SECURITY_AUDIT.md`). `npm run deploy` deliberately does not seed.
 
